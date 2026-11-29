@@ -24,6 +24,25 @@ function getStatusBadgeVariant(status: string): AdminBadgeVariant {
   }
 }
 
+function renderEmailStatusBadge(lead: Lead) {
+  if (!lead.email_status || lead.email_status === "skipped") return null;
+  const variant: AdminBadgeVariant =
+    lead.email_status === "sent"
+      ? "success"
+      : lead.email_status === "failed"
+        ? "warning"
+        : "info";
+  const label =
+    lead.email_status === "sent"
+      ? "✉ Mail Sent"
+      : lead.email_status === "failed"
+        ? "⚠ Mail Failed"
+        : "⏳ Mail Pending";
+  return (
+    <AdminBadge variant={variant}>{label}</AdminBadge>
+  );
+}
+
 export function LeadsTable() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
@@ -39,6 +58,7 @@ export function LeadsTable() {
   const [activeNotesLead, setActiveNotesLead] = useState<Lead | null>(null);
   const [notesText, setNotesText] = useState("");
   const [savingNotes, setSavingNotes] = useState(false);
+  const [resendingLeadId, setResendingLeadId] = useState<number | string | null>(null);
 
   // In-app toasts & confirm dialog
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -146,6 +166,33 @@ export function LeadsTable() {
     } catch (err) {
       console.error(err);
       addToast("error", "Status update failed", "Could not update lead status in database.");
+    }
+  }
+
+  async function handleResendEmail(id: number | string) {
+    setResendingLeadId(id);
+    try {
+      const res = await fetch(`/api/admin/leads/${id}/resend`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || "Could not send notification email");
+      }
+      setLeads((prev) =>
+        prev.map((l) =>
+          l.id === id
+            ? { ...l, email_status: "sent", email_error: "", email_sent_at: data.email_sent_at || new Date().toISOString() }
+            : l
+        )
+      );
+      addToast("success", "Email Delivered", data.message || `Notification email sent for Lead #${id}.`);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Failed to send lead notification";
+      setLeads((prev) =>
+        prev.map((l) => (l.id === id ? { ...l, email_status: "failed", email_error: msg } : l))
+      );
+      addToast("error", "Mail Delivery Failed", msg);
+    } finally {
+      setResendingLeadId(null);
     }
   }
 
@@ -475,10 +522,27 @@ export function LeadsTable() {
                         <option value="converted" style={{ background: "#111827", color: "#4ade80" }}>● Converted</option>
                         <option value="archived" style={{ background: "#111827", color: "#94a3b8" }}>● Archived</option>
                       </select>
+                      {lead.email_status && lead.email_status !== "skipped" && (
+                        <div style={{ marginTop: "6px" }} title={lead.email_error || lead.email_sent_at || ""}>
+                          {renderEmailStatusBadge(lead)}
+                        </div>
+                      )}
                     </td>
 
                     <td style={{ textAlign: "right" }}>
                       <div className="lead-quick-actions" style={{ justifyContent: "flex-end", gap: "6px" }}>
+                        {(lead.email_status === "failed" || lead.email_status === "pending") && (
+                          <button
+                            type="button"
+                            className="action-icon-btn"
+                            disabled={resendingLeadId === lead.id}
+                            onClick={() => handleResendEmail(lead.id)}
+                            title={lead.email_error ? `Retry email (${lead.email_error})` : "Resend lead alert email"}
+                            style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "4px 8px" }}
+                          >
+                            <span>{resendingLeadId === lead.id ? "Sending…" : "Retry Mail"}</span>
+                          </button>
+                        )}
                         <a
                           href={`https://wa.me/${waPhone}?text=${waMessage}`}
                           target="_blank"
@@ -609,6 +673,26 @@ export function LeadsTable() {
                     <div className="mobile-lead-ad">
                       <span>Ad Source: <b>{lead.utm_source}</b></span>
                       {lead.utm_campaign && <span> · Camp: {lead.utm_campaign}</span>}
+                    </div>
+                  )}
+
+                  {lead.email_status && lead.email_status !== "skipped" && (
+                    <div
+                      style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", marginTop: "6px" }}
+                      title={lead.email_error || lead.email_sent_at || ""}
+                    >
+                      {renderEmailStatusBadge(lead)}
+                      {(lead.email_status === "failed" || lead.email_status === "pending") && (
+                        <button
+                          type="button"
+                          className="btn-secondary"
+                          disabled={resendingLeadId === lead.id}
+                          onClick={() => handleResendEmail(lead.id)}
+                          style={{ padding: "4px 10px", fontSize: "11.5px" }}
+                        >
+                          {resendingLeadId === lead.id ? "Sending…" : "Retry Mail"}
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>

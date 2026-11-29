@@ -1,5 +1,7 @@
-import { NextResponse } from "next/server";
-import { insertLead } from "@/lib/db";
+import { NextResponse, after } from "next/server";
+import { insertLead, updateLeadEmailStatus } from "@/lib/db";
+import { sendEnquirerAutoAckEmail, sendLeadNotificationEmail } from "@/lib/mailer";
+import { resolveRuntimeSmtpConfig } from "@/lib/smtpConfig";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
@@ -87,6 +89,13 @@ export async function POST(request: Request) {
   }
 
   try {
+    let smtpConfig = null;
+    try {
+      smtpConfig = await resolveRuntimeSmtpConfig();
+    } catch (configError) {
+      console.error("Failed to resolve SMTP configuration:", configError);
+    }
+
     const result = await insertLead({
       name,
       phone,
@@ -102,7 +111,53 @@ export async function POST(request: Request) {
       utm_content,
       gclid,
       fbclid,
+      email_status: smtpConfig ? "pending" : "skipped",
     });
+
+    if (smtpConfig) {
+      const leadPayload = {
+        id: result.id,
+        name,
+        phone,
+        email,
+        project,
+        industry,
+        requirement,
+        message,
+        utm_source,
+        utm_medium,
+        utm_campaign,
+        utm_term,
+        utm_content,
+        gclid,
+        fbclid,
+        created_at: new Date().toISOString(),
+      };
+      const activeConfig = smtpConfig;
+      after(async () => {
+        try {
+          await sendLeadNotificationEmail(leadPayload, activeConfig);
+          await updateLeadEmailStatus(result.id, {
+            email_status: "sent",
+            email_error: "",
+            email_sent_at: new Date().toISOString(),
+          });
+          if (activeConfig.sendAutoAck) {
+            await sendEnquirerAutoAckEmail(leadPayload, activeConfig).catch((ackErr) => {
+              console.error("Lead auto-acknowledgement email failed:", ackErr);
+            });
+          }
+        } catch (mailError) {
+          console.error("Lead notification email failed:", mailError);
+          await updateLeadEmailStatus(result.id, {
+            email_status: "failed",
+            email_error: mailError instanceof Error ? mailError.message : "SMTP dispatch failed",
+          }).catch((statusErr) => {
+            console.error("Failed to record lead email error:", statusErr);
+          });
+        }
+      });
+    }
 
     // Optional webhook forwarding (non-blocking secondary notification)
     const webhookUrl = process.env.ENQUIRY_WEBHOOK_URL;

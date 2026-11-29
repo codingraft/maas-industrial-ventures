@@ -50,6 +50,7 @@ export function cacheClear(): void {
 
 export const CACHE_KEYS = {
   SETTINGS: "settings:all",
+  SMTP_CONFIG: "settings:smtp",
   PROJECTS_ACTIVE: "projects:active",
   PROJECTS_ALL: "projects:all",
   BLOGS_PUBLISHED: "blogs:published",

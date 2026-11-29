@@ -46,6 +46,14 @@ const MediaLibrary = dynamic(
   }
 );
 
+const SmtpSettingsForm = dynamic(
+  () => import("@/components/admin/SmtpSettingsForm").then((m) => m.SmtpSettingsForm),
+  {
+    ssr: false,
+    loading: () => <CardSkeleton />,
+  }
+);
+
 export type AdminTab =
   | "leads"
   | "projects"
@@ -55,6 +63,7 @@ export type AdminTab =
   | "content"
   | "sections"
   | "contact"
+  | "smtp"
   | "tracking"
   | "seo";
 
@@ -67,6 +76,7 @@ const VALID_TABS: AdminTab[] = [
   "content",
   "sections",
   "contact",
+  "smtp",
   "tracking",
   "seo",
 ];
@@ -239,6 +249,12 @@ export function AdminDashboardClient({
       category: "Configuration",
       description: "Update official contact details, physical office location, and social media channels.",
       icon: "📞",
+    },
+    smtp: {
+      title: "SMTP & Email Alerts",
+      category: "Configuration",
+      description: "Configure optional SMTP mail delivery for instant lead email notifications.",
+      icon: "✉️",
     },
     seo: {
       title: "SEO & Social Share",
@@ -465,6 +481,22 @@ export function AdminDashboardClient({
               </svg>
             </span>
             <span className="sidebar-item-label">Company &amp; Contact</span>
+          </button>
+
+          <button
+            type="button"
+            className={`sidebar-nav-item ${activeTab === "smtp" ? "is-active" : ""}`}
+            aria-current={activeTab === "smtp" ? "page" : undefined}
+            onClick={() => handleTabChange("smtp")}
+            title="SMTP & Email Alerts"
+          >
+            <span className="sidebar-item-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+            </span>
+            <span className="sidebar-item-label">SMTP &amp; Email Alerts</span>
           </button>
 
           <button
@@ -697,6 +729,8 @@ export function AdminDashboardClient({
                 onUpdate={updateSettings}
               />
             )}
+
+            {activeTab === "smtp" && <SmtpSettingsForm />}
 
             {activeTab === "tracking" && (
               <TrackingConfig

@@ -1,6 +1,7 @@
 import path from "node:path";
 import fs from "node:fs";
 import { createRequire } from "node:module";
+import { ObjectId } from "mongodb";
 import { isMongoConfigured, getMongoDb } from "./mongodb";
 import { cacheGet, cacheSet, cacheInvalidate, CACHE_KEYS } from "./cache";
 import {
@@ -12,6 +13,7 @@ import {
   defaultProjects,
   defaultBlogs,
   SiteSettings,
+  SmtpEmailStatus,
   Lead,
   GalleryItem,
   ProjectItem,
@@ -81,6 +83,9 @@ export function getDb(): SqliteDatabase {
       utm_content TEXT DEFAULT '',
       gclid TEXT DEFAULT '',
       fbclid TEXT DEFAULT '',
+      email_status TEXT DEFAULT 'skipped',
+      email_error TEXT DEFAULT '',
+      email_sent_at TEXT DEFAULT '',
       created_at TEXT DEFAULT (datetime('now', 'localtime'))
     );
 
@@ -110,12 +115,21 @@ export function getDb(): SqliteDatabase {
     );
   `);
 
-  // Migrate leads table if project column is missing
+  // Migrate leads table if columns are missing
   try {
     const tableInfo = db.prepare("PRAGMA table_info(leads)").all() as Array<{ name: string }>;
-    const hasProjectCol = tableInfo.some((col) => col.name === "project");
-    if (!hasProjectCol) {
+    const existingCols = new Set(tableInfo.map((col) => col.name));
+    if (!existingCols.has("project")) {
       db.exec("ALTER TABLE leads ADD COLUMN project TEXT DEFAULT ''");
+    }
+    if (!existingCols.has("email_status")) {
+      db.exec("ALTER TABLE leads ADD COLUMN email_status TEXT DEFAULT 'skipped'");
+    }
+    if (!existingCols.has("email_error")) {
+      db.exec("ALTER TABLE leads ADD COLUMN email_error TEXT DEFAULT ''");
+    }
+    if (!existingCols.has("email_sent_at")) {
+      db.exec("ALTER TABLE leads ADD COLUMN email_sent_at TEXT DEFAULT ''");
     }
   } catch {
     // Ignore migration check error
@@ -394,6 +408,7 @@ export function getAllSettingsSync(): SiteSettings {
   const rows = stmt.all() as Array<{ key: string; value: string }>;
   const result: Partial<SiteSettings> = {};
   for (const row of rows) {
+    if (!row.key || row.key.startsWith("_") || row.key === "smtp_config") continue;
     try {
       result[row.key as keyof SiteSettings] = JSON.parse(row.value);
     } catch {
@@ -432,7 +447,7 @@ export async function getAllSettings(): Promise<SiteSettings> {
       } else {
         const parsed: Partial<SiteSettings> = {};
         for (const doc of docs) {
-          if (doc.key) {
+          if (doc.key && !String(doc.key).startsWith("_") && doc.key !== "smtp_config") {
             parsed[doc.key as keyof SiteSettings] = doc.value;
           }
         }
@@ -1165,6 +1180,9 @@ export type LeadInsertData = {
   fbclid?: string;
   status?: Lead["status"];
   notes?: string;
+  email_status?: SmtpEmailStatus;
+  email_error?: string;
+  email_sent_at?: string;
 };
 
 /**
@@ -1209,6 +1227,9 @@ export async function insertLead(data: LeadInsertData): Promise<{ id: number | s
         fbclid: data.fbclid || "",
         status: data.status || "new",
         notes: data.notes || "",
+        email_status: data.email_status || "skipped",
+        email_error: data.email_error || "",
+        email_sent_at: data.email_sent_at || "",
         created_at: new Date().toISOString(),
       });
 
@@ -1222,8 +1243,9 @@ export async function insertLead(data: LeadInsertData): Promise<{ id: number | s
   const insertStmt = db.prepare(`
     INSERT INTO leads (
       name, phone, email, project, industry, requirement, message,
-      utm_source, utm_medium, utm_campaign, utm_term, utm_content, gclid, fbclid, status, notes
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      utm_source, utm_medium, utm_campaign, utm_term, utm_content, gclid, fbclid, status, notes,
+      email_status, email_error, email_sent_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
   const result = insertStmt.run(
@@ -1242,7 +1264,10 @@ export async function insertLead(data: LeadInsertData): Promise<{ id: number | s
     data.gclid || "",
     data.fbclid || "",
     data.status || "new",
-    data.notes || ""
+    data.notes || "",
+    data.email_status || "skipped",
+    data.email_error || "",
+    data.email_sent_at || ""
   );
 
   return { id: Number(result.lastInsertRowid) };
@@ -1302,6 +1327,9 @@ export async function getLeads(options: GetLeadsOptions): Promise<{
         utm_content: d.utm_content || "",
         gclid: d.gclid || "",
         fbclid: d.fbclid || "",
+        email_status: (d.email_status as SmtpEmailStatus) || "skipped",
+        email_error: d.email_error || "",
+        email_sent_at: d.email_sent_at || "",
         created_at: d.created_at || "",
       }));
 
@@ -1445,6 +1473,88 @@ export async function deleteLead(id: number | string): Promise<void> {
   const db = getDb();
   const stmt = db.prepare("DELETE FROM leads WHERE id = ?");
   stmt.run(id);
+}
+
+/**
+ * Fetches a single lead by ID (supports numeric lead_id or MongoDB _id / SQLite row id).
+ */
+export async function getLeadById(id: number | string): Promise<Lead | null> {
+  if (isMongoConfigured()) {
+    const db = await getMongoDb();
+    const str = String(id);
+    const numId = Number(id);
+    const ors: Record<string, unknown>[] = [];
+    if (!Number.isNaN(numId) && Number.isFinite(numId)) ors.push({ lead_id: numId });
+    if (ObjectId.isValid(str)) ors.push({ _id: new ObjectId(str) });
+    ors.push({ _id: str });
+    const d = (await db.collection("leads").findOne(ors.length === 1 ? ors[0] : { $or: ors })) as Record<string, unknown> | null;
+    if (!d) return null;
+    return {
+      id: (d.lead_id as number | string) || String(d._id),
+      name: String(d.name || ""),
+      phone: String(d.phone || ""),
+      email: String(d.email || ""),
+      project: String(d.project || ""),
+      industry: String(d.industry || ""),
+      requirement: String(d.requirement || ""),
+      message: String(d.message || ""),
+      status: (d.status as Lead["status"]) || "new",
+      notes: String(d.notes || ""),
+      utm_source: String(d.utm_source || ""),
+      utm_medium: String(d.utm_medium || ""),
+      utm_campaign: String(d.utm_campaign || ""),
+      utm_term: String(d.utm_term || ""),
+      utm_content: String(d.utm_content || ""),
+      gclid: String(d.gclid || ""),
+      fbclid: String(d.fbclid || ""),
+      email_status: (d.email_status as SmtpEmailStatus) || "skipped",
+      email_error: String(d.email_error || ""),
+      email_sent_at: String(d.email_sent_at || ""),
+      created_at: String(d.created_at || ""),
+    };
+  }
+
+  const db = getDb();
+  const row = db.prepare("SELECT * FROM leads WHERE id = ?").get(id) as Lead | undefined;
+  return row || null;
+}
+
+/**
+ * Updates SMTP email delivery status and diagnostics for a stored lead.
+ */
+export async function updateLeadEmailStatus(
+  id: number | string,
+  updates: {
+    email_status: SmtpEmailStatus;
+    email_error?: string;
+    email_sent_at?: string;
+  }
+): Promise<void> {
+  const emailError = (updates.email_error || "").slice(0, 500);
+  const emailSentAt = updates.email_sent_at || "";
+
+  if (isMongoConfigured()) {
+    const db = await getMongoDb();
+    const str = String(id);
+    const numId = Number(id);
+    const ors: Record<string, unknown>[] = [];
+    if (!Number.isNaN(numId) && Number.isFinite(numId)) ors.push({ lead_id: numId });
+    if (ObjectId.isValid(str)) ors.push({ _id: new ObjectId(str) });
+    ors.push({ _id: str });
+    await db.collection("leads").updateOne(ors.length === 1 ? ors[0] : { $or: ors }, {
+      $set: {
+        email_status: updates.email_status,
+        email_error: emailError,
+        email_sent_at: emailSentAt,
+      },
+    });
+    return;
+  }
+
+  const db = getDb();
+  db.prepare(
+    "UPDATE leads SET email_status = ?, email_error = ?, email_sent_at = ? WHERE id = ?"
+  ).run(updates.email_status, emailError, emailSentAt, id);
 }
 
 export async function getPublishedCategoryCounts(): Promise<{ category: string; count: number }[]> {

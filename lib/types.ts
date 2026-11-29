@@ -135,6 +135,31 @@ export type BlogPost = {
   keywords?: string[];
 };
 
+export type SmtpEmailStatus = "pending" | "sent" | "failed" | "skipped";
+
+export type SmtpConfigInput = {
+  enabled: boolean;
+  host: string;
+  port: number;
+  secure: boolean;
+  username: string;
+  password?: string;
+  clearPassword?: boolean;
+  fromName: string;
+  fromEmail: string;
+  toEmails: string[];
+  ccEmails: string[];
+  replyToEnquirer: boolean;
+  sendAutoAck: boolean;
+  subjectPrefix: string;
+};
+
+export type SmtpPublicConfig = Omit<SmtpConfigInput, "password" | "clearPassword"> & {
+  hasPassword: boolean;
+  source: "admin" | "env" | "none";
+  updatedAt?: string;
+};
+
 export type Lead = {
   id: number | string;
   name: string;
@@ -153,6 +178,9 @@ export type Lead = {
   utm_content: string;
   gclid: string;
   fbclid: string;
+  email_status?: SmtpEmailStatus;
+  email_error?: string;
+  email_sent_at?: string;
   created_at: string;
 };
 
