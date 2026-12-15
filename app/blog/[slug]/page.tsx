@@ -94,7 +94,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     notFound();
   }
 
-  const { site_info, sections, media, social_links } = settings;
+  const { site_info, sections, media, social_links, seo } = settings;
+  const canonicalOrigin = (seo?.canonicalUrl || "https://maasindustrialventures.com").replace(/\/$/, "");
 
   // Filter other articles
   const relatedPosts = allPosts.filter((p) => p.slug !== post.slug).slice(0, 3);
@@ -121,12 +122,12 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       name: site_info.brandName,
       logo: {
         "@type": "ImageObject",
-        url: media.logo || "https://maasventures.com/images/maas-logo-white.svg",
+        url: media.logo || `${canonicalOrigin}/images/maas-logo-white.svg`,
       },
     },
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `https://maasventures.com/blog/${post.slug}`,
+      "@id": `${canonicalOrigin}/blog/${post.slug}`,
     },
   };
 

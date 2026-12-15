@@ -111,7 +111,7 @@ export function SeoManager({ initialSeo, media, onUpdate, onDirtyChange }: SeoMa
     "@type": "RealEstateListing",
     name: seo.ogTitle || seo.metaTitle || "MAAS Industrial Ventures",
     description: seo.metaDescription,
-    url: seo.canonicalUrl || "https://maasventures.com",
+    url: seo.canonicalUrl || "https://maasindustrialventures.com",
     image: seo.ogImage ? [seo.ogImage] : undefined,
   };
 
@@ -187,7 +187,7 @@ export function SeoManager({ initialSeo, media, onUpdate, onDirtyChange }: SeoMa
                   <span className="serp-favicon">🌐</span>
                   <div className="serp-url-texts">
                     <span className="serp-site-name">MAAS Industrial Ventures</span>
-                    <span className="serp-breadcrumb-url">{seo.canonicalUrl || "https://maasventures.com"}</span>
+                    <span className="serp-breadcrumb-url">{seo.canonicalUrl || "https://maasindustrialventures.com"}</span>
                   </div>
                 </div>
                 <div className="serp-title">
@@ -266,7 +266,7 @@ export function SeoManager({ initialSeo, media, onUpdate, onDirtyChange }: SeoMa
                 className="admin-input-field"
                 value={seo.canonicalUrl}
                 onChange={(e) => setSeo({ ...seo, canonicalUrl: e.target.value.trim() })}
-                placeholder="https://maasventures.com"
+                placeholder="https://maasindustrialventures.com"
               />
               <div className="form-help">
                 Directs search engines to your authoritative domain to avoid duplicate-content penalties.
@@ -301,7 +301,13 @@ export function SeoManager({ initialSeo, media, onUpdate, onDirtyChange }: SeoMa
                 </div>
                 <div className="social-card-body">
                   <div className="social-card-domain">
-                    {seo.canonicalUrl ? new URL(seo.canonicalUrl).hostname.toUpperCase() : "MAASVENTURES.COM"}
+                    {(() => {
+                      try {
+                        return seo.canonicalUrl ? new URL(seo.canonicalUrl).hostname.toUpperCase() : "MAASINDUSTRIALVENTURES.COM";
+                      } catch {
+                        return "MAASINDUSTRIALVENTURES.COM";
+                      }
+                    })()}
                   </div>
                   <div className="social-card-title">
                     {seo.ogTitle || seo.metaTitle || "MAAS Industrial Ventures"}

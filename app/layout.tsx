@@ -4,6 +4,14 @@ import { getAllSettings } from "@/lib/db";
 import { EnquiryModal } from "@/components/EnquiryModal";
 import "./globals.css";
 
+function extractGoogleVerificationToken(raw?: string): string | undefined {
+  const trimmed = (raw || "").trim();
+  if (!trimmed) return undefined;
+  const metaMatch = trimmed.match(/content=["']([^"']+)["']/i);
+  if (metaMatch?.[1]) return metaMatch[1].trim();
+  return trimmed;
+}
+
 export async function generateMetadata(): Promise<Metadata> {
   let settings;
   try {
@@ -19,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const seo = settings.seo;
   const siteInfo = settings.site_info;
 
-  const siteUrl = seo?.canonicalUrl || "https://maasventures.com";
+  const siteUrl = seo?.canonicalUrl || "https://maasindustrialventures.com";
   const title = seo?.metaTitle || `${siteInfo?.brandName || "MAAS Industrial Ventures"} | High-Capacity Industrial Infrastructure`;
   const description = seo?.metaDescription || siteInfo?.introduction || "A considered industrial address for businesses planning what comes next.";
 
@@ -73,7 +81,7 @@ export async function generateMetadata(): Promise<Metadata> {
       creator: seo?.twitterHandle || undefined,
     },
     verification: {
-      google: seo?.googleSiteVerification || undefined,
+      google: extractGoogleVerificationToken(seo?.googleSiteVerification),
       other: seo?.bingSiteVerification
         ? { "msvalidate.01": seo.bingSiteVerification }
         : undefined,
@@ -113,7 +121,7 @@ export default async function RootLayout({
                 "@type": "RealEstateListing",
                 name: seo.ogTitle || seo.metaTitle || siteInfo.brandName,
                 description: seo.metaDescription || siteInfo.introduction,
-                url: seo.canonicalUrl || "https://maasventures.com",
+                url: seo.canonicalUrl || "https://maasindustrialventures.com",
                 telephone: siteInfo.phone,
                 address: {
                   "@type": "PostalAddress",

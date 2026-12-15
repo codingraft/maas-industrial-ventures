@@ -4,7 +4,7 @@ import { getAllSettings } from "@/lib/db";
 export const dynamic = "force-dynamic";
 
 export default async function robots(): Promise<MetadataRoute.Robots> {
-  let baseUrl = "https://maasventures.com";
+  let baseUrl = "https://maasindustrialventures.com";
   let allowIndex = true;
   try {
     const settings = await getAllSettings();

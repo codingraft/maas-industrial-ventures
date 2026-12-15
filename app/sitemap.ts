@@ -7,7 +7,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [settings, projects, posts] = await Promise.all([
     getAllSettings(), getProjects(true), getBlogPosts(true),
   ]);
-  const base = settings.seo.canonicalUrl || "https://maasventures.com";
+  const base = settings.seo.canonicalUrl || "https://maasindustrialventures.com";
   const paths = ["/", "/about", "/projects", "/gallery", "/blog", "/contact",
     ...projects.filter(p => p.isActive).map(p => "/projects/" + encodeURIComponent(p.slug)),
     ...posts.filter(p => p.isPublished).map(p => "/blog/" + encodeURIComponent(p.slug)),

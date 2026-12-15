@@ -847,7 +847,7 @@ export const defaultSeo: SeoSettings = {
     "We are land and real estate developers creating thoughtfully planned industrial hubs, industrial plots, and residential developments across India. Explore Gayatri Industrial Park and Shri Balaji Industrial Park.",
   keywords:
     "MAAS Industrial Ventures, Gayatri Industrial Park, Shri Balaji Industrial Park, industrial plots Bhojpur Modinagar, industrial land Hapur, UP MSME Policy 2022 subsidies, industrial land development India",
-  canonicalUrl: "https://maasventures.com",
+  canonicalUrl: "https://maasindustrialventures.com",
   ogTitle: "MAAS Industrial Ventures Pvt. Limited | Developing Land. Building Opportunities.",
   ogDescription:
     "Creating Industrial Hubs & Residential Developments for a Better Tomorrow. High-grade industrial plots in Ghaziabad and Hapur.",
