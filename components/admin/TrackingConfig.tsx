@@ -1,27 +1,34 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { SiteSettings } from "@/lib/types";
+import { StickySaveBar } from "@/components/admin/ui/StickySaveBar";
+import { useUnsavedChanges } from "@/components/admin/ui/useUnsavedChanges";
 
 interface TrackingConfigProps {
   initialTracking: SiteSettings["tracking"];
   onUpdate: (updated: SiteSettings["tracking"]) => Promise<void>;
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
-export function TrackingConfig({ initialTracking, onUpdate }: TrackingConfigProps) {
+export function TrackingConfig({ initialTracking, onUpdate, onDirtyChange }: TrackingConfigProps) {
   const [tracking, setTracking] = useState(initialTracking);
+  const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify(initialTracking));
   const [saving, setSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
 
-  async function handleSave(e: React.FormEvent) {
-    e.preventDefault();
+  const currentSnapshot = useMemo(() => JSON.stringify(tracking), [tracking]);
+  const isDirty = currentSnapshot !== savedSnapshot;
+
+  async function saveChanges() {
     setSaving(true);
     setSaveFailed(false);
     setStatusMessage("");
 
     try {
       await onUpdate(tracking);
+      setSavedSnapshot(JSON.stringify(tracking));
       setStatusMessage("Ad tracking tags saved successfully!");
     } catch {
       setSaveFailed(true);
@@ -30,6 +37,28 @@ export function TrackingConfig({ initialTracking, onUpdate }: TrackingConfigProp
       setSaving(false);
     }
   }
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    await saveChanges();
+  }
+
+  function handleDiscard() {
+    try {
+      setTracking(JSON.parse(savedSnapshot) as SiteSettings["tracking"]);
+      setStatusMessage("");
+      setSaveFailed(false);
+    } catch {
+      // Ignore parse fallback
+    }
+  }
+
+  useUnsavedChanges({
+    isDirty,
+    isSaving: saving,
+    onSave: saveChanges,
+    onDirtyChange,
+  });
 
   return (
     <form onSubmit={handleSave}>
@@ -116,6 +145,15 @@ export function TrackingConfig({ initialTracking, onUpdate }: TrackingConfigProp
           </button>
         </div>
       </div>
+
+      <StickySaveBar
+        isDirty={isDirty}
+        saving={saving}
+        onSave={saveChanges}
+        onDiscard={handleDiscard}
+        saveLabel="Save Tracking Configuration"
+        sectionLabel="Analytics & Pixels"
+      />
     </form>
   );
 }

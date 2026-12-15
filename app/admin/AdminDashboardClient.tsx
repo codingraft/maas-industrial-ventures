@@ -11,6 +11,7 @@ import { ContentManager } from "@/components/admin/ContentManager";
 import { ContactSocialForm } from "@/components/admin/ContactSocialForm";
 import { TrackingConfig } from "@/components/admin/TrackingConfig";
 import { SeoManager } from "@/components/admin/SeoManager";
+import { ConfirmModal } from "@/components/admin/AdminDialogs";
 import { TableSkeleton, CardSkeleton } from "@/components/admin/ui/AdminSkeleton";
 
 // Dynamically code-split heavy studio managers so initial /admin leads page load is lightweight
@@ -99,6 +100,10 @@ export function AdminDashboardClient({
   const [settings, setSettings] = useState(initialSettings);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [pendingNav, setPendingNav] = useState<
+    { type: "tab"; tab: AdminTab } | { type: "logout" } | null
+  >(null);
 
   const drawer = useRef<HTMLElement>(null);
   const openButton = useRef<HTMLButtonElement>(null);
@@ -147,7 +152,8 @@ export function AdminDashboardClient({
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-  function handleTabChange(tab: AdminTab) {
+  function executeTabChange(tab: AdminTab) {
+    setHasUnsavedChanges(false);
     setActiveTab(tab);
     setSidebarOpen(false);
 
@@ -166,6 +172,19 @@ export function AdminDashboardClient({
     }
   }
 
+  function handleTabChange(tab: AdminTab) {
+    if (tab === activeTab) {
+      setSidebarOpen(false);
+      return;
+    }
+    if (hasUnsavedChanges) {
+      setSidebarOpen(false);
+      setPendingNav({ type: "tab", tab });
+      return;
+    }
+    executeTabChange(tab);
+  }
+
   function toggleSidebarCollapsed() {
     setSidebarCollapsed((prev) => {
       const next = !prev;
@@ -174,7 +193,8 @@ export function AdminDashboardClient({
     });
   }
 
-  async function handleLogout() {
+  async function executeLogout() {
+    setHasUnsavedChanges(false);
     try {
       await fetch("/api/admin/logout", { method: "POST" });
       router.push("/admin/login");
@@ -182,6 +202,14 @@ export function AdminDashboardClient({
     } catch {
       router.push("/admin/login");
     }
+  }
+
+  function handleLogout() {
+    if (hasUnsavedChanges) {
+      setPendingNav({ type: "logout" });
+      return;
+    }
+    void executeLogout();
   }
 
   async function updateSettings(patch: Partial<SiteSettings>) {
@@ -695,9 +723,9 @@ export function AdminDashboardClient({
           <div className="admin-tab-body">
             {activeTab === "leads" && <LeadsTable />}
 
-            {activeTab === "projects" && <ProjectsManager />}
+            {activeTab === "projects" && <ProjectsManager onDirtyChange={setHasUnsavedChanges} />}
 
-            {activeTab === "blogs" && <BlogManager />}
+            {activeTab === "blogs" && <BlogManager onDirtyChange={setHasUnsavedChanges} />}
 
             {activeTab === "media_library" && <MediaLibrary />}
 
@@ -712,6 +740,7 @@ export function AdminDashboardClient({
               <ContentManager
                 settings={settings}
                 onUpdate={updateSettings}
+                onDirtyChange={setHasUnsavedChanges}
               />
             )}
 
@@ -727,15 +756,17 @@ export function AdminDashboardClient({
                 initialSiteInfo={settings.site_info}
                 initialSocialLinks={settings.social_links}
                 onUpdate={updateSettings}
+                onDirtyChange={setHasUnsavedChanges}
               />
             )}
 
-            {activeTab === "smtp" && <SmtpSettingsForm />}
+            {activeTab === "smtp" && <SmtpSettingsForm onDirtyChange={setHasUnsavedChanges} />}
 
             {activeTab === "tracking" && (
               <TrackingConfig
                 initialTracking={settings.tracking}
                 onUpdate={(next) => updateSettingPart("tracking", next)}
+                onDirtyChange={setHasUnsavedChanges}
               />
             )}
 
@@ -744,11 +775,31 @@ export function AdminDashboardClient({
                 initialSeo={settings.seo}
                 media={settings.media}
                 onUpdate={(next) => updateSettingPart("seo", next)}
+                onDirtyChange={setHasUnsavedChanges}
               />
             )}
           </div>
         </main>
       </div>
+
+      <ConfirmModal
+        isOpen={pendingNav !== null}
+        title="Unsaved Changes"
+        message="You have unsaved edits on this page. Leaving now will discard them — stay on this page to save first?"
+        confirmLabel="Discard & Leave"
+        cancelLabel="Stay & Save"
+        isDanger={true}
+        onConfirm={() => {
+          const target = pendingNav;
+          setPendingNav(null);
+          if (target?.type === "tab") {
+            executeTabChange(target.tab);
+          } else if (target?.type === "logout") {
+            void executeLogout();
+          }
+        }}
+        onCancel={() => setPendingNav(null)}
+      />
     </div>
   );
 }

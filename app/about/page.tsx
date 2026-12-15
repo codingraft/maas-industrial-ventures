@@ -6,7 +6,9 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { FloatingContact } from "@/components/FloatingContact";
 import { Arrow } from "@/components/ui/Arrow";
 import { CardSlider } from "@/components/ui/CardSlider";
+import { ContactMailIcon, ContactPhoneIcon, SocialGlyph, resolveSocialLinks } from "@/components/ui/SocialIcons";
 import { getAllSettings } from "@/lib/db";
+import { defaultTeam } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -52,6 +54,8 @@ const verticalIcons = [
 export default async function AboutPage() {
   const settings = await getAllSettings();
   const { site_info, sections, media, social_links, verticals, vision_mission: visionMission } = settings;
+  const team = Array.isArray(settings.team) ? settings.team : defaultTeam;
+  const showTeam = site_info.teamEnabled !== false && team.length > 0;
 
   const paragraphs = site_info.overviewParagraphs && site_info.overviewParagraphs.length > 0
     ? site_info.overviewParagraphs
@@ -242,10 +246,118 @@ export default async function AboutPage() {
           </section>
         )}
 
+        {/* Leadership & Team Section (Admin Controlled) */}
+        {showTeam && (
+          <section className="about-team-section page-wrap" id="team">
+            <div className="team-section-header">
+              <div className="section-label">
+                <span>04</span> / {site_info.teamEyebrow || "Leadership & Advisory"}
+              </div>
+              <p className="eyebrow">{site_info.teamEyebrow || "Leadership & Advisory"}</p>
+              <h2 className="about-subheading">{site_info.teamHeadline || "People Behind MAAS Developments"}</h2>
+              {site_info.teamDescription && (
+                <p className="team-section-lead">{site_info.teamDescription}</p>
+              )}
+            </div>
+
+            <CardSlider
+              ariaLabel="Leadership and Advisory Team"
+              desktopCols={3}
+              tabletCols={2}
+              mobileCols={1}
+              gap={22}
+              className="team-slider"
+            >
+              {team.map((member, idx) => {
+                const initials =
+                  (member.name || "M")
+                    .split(/\s+/)
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .map((w) => w[0]?.toUpperCase() || "")
+                    .join("") || "MV";
+                const socialLinksList = resolveSocialLinks(member);
+                const hasContactRow = Boolean(member.email || member.phone);
+                const hasSocialRow = socialLinksList.length > 0;
+
+                return (
+                  <article key={member.id || idx} className="team-card">
+                    <div className="team-photo-frame">
+                      {member.photo ? (
+                        <Image
+                          src={member.photo}
+                          alt={member.name || "Team Member"}
+                          fill
+                          sizes="(max-width: 768px) 92vw, (max-width: 1100px) 46vw, 390px"
+                          style={{ objectFit: "cover", objectPosition: "center top" }}
+                          unoptimized={member.photo.endsWith(".svg") || member.photo.startsWith("data:")}
+                        />
+                      ) : (
+                        <div className="team-monogram-fallback" aria-hidden="true">
+                          <span className="team-monogram-initials">{initials}</span>
+                          <span className="team-monogram-label">MAAS Leadership</span>
+                        </div>
+                      )}
+                      {member.department && (
+                        <span className="team-dept-badge">{member.department}</span>
+                      )}
+                    </div>
+
+                    <div className="team-card-body">
+                      <h3 className="team-member-name">{member.name}</h3>
+                      <p className="team-member-role">{member.role}</p>
+                      {member.bio && <p className="team-member-bio">{member.bio}</p>}
+
+                      {(hasContactRow || hasSocialRow) && (
+                        <div className="team-card-footer">
+                          {hasContactRow && (
+                            <div className="team-contact-row">
+                              {member.email && (
+                                <a href={`mailto:${member.email.trim()}`} className="team-contact-link">
+                                  <ContactMailIcon />
+                                  <span>{member.email.trim()}</span>
+                                </a>
+                              )}
+                              {member.phone && (
+                                <a href={`tel:${member.phone.trim()}`} className="team-contact-link">
+                                  <ContactPhoneIcon />
+                                  <span>{member.phone.trim()}</span>
+                                </a>
+                              )}
+                            </div>
+                          )}
+
+                          {hasSocialRow && (
+                            <div className="team-social-row" aria-label={`${member.name} social profiles`}>
+                              {socialLinksList.map((social) => (
+                                <a
+                                  key={social.key}
+                                  href={social.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="team-social-icon-link"
+                                  aria-label={social.label}
+                                  title={social.label}
+                                >
+                                  <SocialGlyph channel={social.key} />
+                                </a>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </CardSlider>
+          </section>
+        )}
+
         {/* Development Standards / Why Choose MAAS */}
         <section className="about-standards-section page-wrap">
           <div className="section-label">
-            <span>04</span> / Execution Benchmarks
+            <span>{showTeam ? "05" : "04"}</span> / Execution Benchmarks
           </div>
           <h2 className="about-subheading">Built to Institutional Specifications</h2>
           <div className="standards-grid">

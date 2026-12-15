@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import Image from "next/image";
 import { AdminTabs } from "@/components/admin/ui/AdminTabs";
+import { StickySaveBar } from "@/components/admin/ui/StickySaveBar";
+import { useUnsavedChanges } from "@/components/admin/ui/useUnsavedChanges";
 import {
   SiteSettings,
   HeroSlide,
@@ -12,10 +14,12 @@ import {
   FaqItem,
   DevelopmentVertical,
   VisionMissionPhilosophy,
+  TeamMember,
   defaultContent,
   defaultMedia,
   defaultVerticals,
   defaultVisionMission,
+  defaultTeam,
 } from "@/lib/types";
 import { ToastContainer, ConfirmModal, ToastMessage } from "@/components/admin/AdminDialogs";
 import { MediaPickerModal } from "@/components/admin/MediaPickerModal";
@@ -97,11 +101,12 @@ const copySections: CopySectionDef[] = [
 interface ContentManagerProps {
   settings: SiteSettings;
   onUpdate: (patch: Partial<SiteSettings>) => Promise<void>;
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
-export function ContentManager({ settings, onUpdate }: ContentManagerProps) {
+export function ContentManager({ settings, onUpdate, onDirtyChange }: ContentManagerProps) {
   const [activeSubTab, setActiveSubTab] = useState<
-    "hero" | "overview" | "verticals" | "vision" | "facts" | "highlights" | "faqs" | "public-copy"
+    "hero" | "overview" | "verticals" | "vision" | "team" | "facts" | "highlights" | "faqs" | "public-copy"
   >("hero");
 
   // Hero & Overview local state
@@ -168,6 +173,13 @@ export function ContentManager({ settings, onUpdate }: ContentManagerProps) {
     settings.vision_mission || defaultVisionMission
   );
 
+  // Leadership & Team local state (/about)
+  const [team, setTeam] = useState<TeamMember[]>(
+    Array.isArray(settings.team) ? settings.team : defaultTeam
+  );
+  const [teamPicker, setTeamPicker] = useState<{ open: boolean; memberIndex?: number }>({ open: false });
+  const [uploadingTeamIdx, setUploadingTeamIdx] = useState<number | null>(null);
+
   // Content strip local state
   const [facts, setFacts] = useState<FactItem[]>(
     settings.content?.facts && settings.content.facts.length > 0
@@ -192,6 +204,76 @@ export function ContentManager({ settings, onUpdate }: ContentManagerProps) {
       ? settings.content.faqs
       : defaultContent.faqs
   );
+
+  const [savedSnapshot, setSavedSnapshot] = useState<string>(() =>
+    JSON.stringify({
+      siteInfo: { ...settings.site_info },
+      heroSlides: (() => {
+        const existingSlides = settings.media?.heroSlides;
+        if (existingSlides && existingSlides.length > 0) {
+          return existingSlides.map((slide, idx) => ({
+            ...slide,
+            description:
+              slide.description !== undefined
+                ? slide.description
+                : idx === 0
+                  ? settings.site_info.heroDescription || ""
+                  : "",
+          }));
+        }
+        return defaultMedia.heroSlides.map((slide, idx) => ({
+          ...slide,
+          eyebrow: idx === 0 ? settings.site_info.heroEyebrow || slide.eyebrow : slide.eyebrow,
+          title: idx === 0 ? settings.site_info.heroHeadline || slide.title : slide.title,
+          subtitle: idx === 0 ? settings.site_info.heroSubheadline || slide.subtitle : slide.subtitle,
+          description: idx === 0 ? settings.site_info.heroDescription || "" : "",
+        }));
+      })(),
+      bottomHighlights:
+        settings.site_info.bottomHighlights && settings.site_info.bottomHighlights.length > 0
+          ? settings.site_info.bottomHighlights
+          : [
+              "Industrial Hub Development",
+              "Industrial Plot Development",
+              "Residential Land Development",
+              "Real Estate Development",
+            ],
+      overviewParagraphs:
+        settings.site_info.overviewParagraphs && settings.site_info.overviewParagraphs.length > 0
+          ? settings.site_info.overviewParagraphs
+          : [
+              "MAAS Industrial Ventures Pvt. Limited is a land and real estate development company specialising in industrial and residential development. We focus on identifying land opportunities, planning and developing integrated industrial hubs, creating industrial plots and developing residential plotted projects.",
+              "We are developers who believe that every piece of land has the potential to become something greater. From developing industrial hubs that provide opportunities for businesses and manufacturers to create residential developments for individuals and families, our aim is to transform land into well-planned destinations.",
+              "Our work goes beyond selling land. We focus on the development process — from land identification and planning to project development and offering developed plots to buyers. Through our projects, we aim to create opportunities for businesses, entrepreneurs, investors and communities.",
+            ],
+      verticals: settings.verticals && settings.verticals.length > 0 ? settings.verticals : defaultVerticals,
+      visionMission: settings.vision_mission || defaultVisionMission,
+      team: Array.isArray(settings.team) ? settings.team : defaultTeam,
+      facts: settings.content?.facts && settings.content.facts.length > 0 ? settings.content.facts : defaultContent.facts,
+      highlights: settings.content?.highlights && settings.content.highlights.length > 0 ? settings.content.highlights : defaultContent.highlights,
+      timeline: settings.content?.timeline && settings.content.timeline.length > 0 ? settings.content.timeline : defaultContent.timeline,
+      faqs: settings.content?.faqs && settings.content.faqs.length > 0 ? settings.content.faqs : defaultContent.faqs,
+    })
+  );
+
+  const currentSnapshot = useMemo(
+    () =>
+      JSON.stringify({
+        siteInfo,
+        heroSlides,
+        bottomHighlights,
+        overviewParagraphs,
+        verticals,
+        visionMission,
+        team,
+        facts,
+        highlights,
+        timeline,
+        faqs,
+      }),
+    [siteInfo, heroSlides, bottomHighlights, overviewParagraphs, verticals, visionMission, team, facts, highlights, timeline, faqs]
+  );
+  const isDirty = currentSnapshot !== savedSnapshot;
 
   const [saving, setSaving] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -279,6 +361,64 @@ export function ContentManager({ settings, onUpdate }: ContentManagerProps) {
     });
   }
 
+  async function handleTeamPhotoUpload(memberIndex: number, e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingTeamIdx(memberIndex);
+    try {
+      const url = await uploadImage(file, { maxDimension: 1200, quality: 0.85 });
+      const next = [...team];
+      next[memberIndex] = { ...next[memberIndex], photo: url };
+      setTeam(next);
+      addToast("info", "Team photo uploaded", "Click 'Save All Changes' to publish.");
+    } catch (err) {
+      addToast("error", "Upload failed", err instanceof Error ? err.message : "Could not upload image");
+    } finally {
+      setUploadingTeamIdx(null);
+    }
+  }
+
+  function handleMoveTeamMember(fromIndex: number, direction: "up" | "down") {
+    const toIndex = direction === "up" ? fromIndex - 1 : fromIndex + 1;
+    if (toIndex < 0 || toIndex >= team.length) return;
+    const next = [...team];
+    const [moved] = next.splice(fromIndex, 1);
+    next.splice(toIndex, 0, moved);
+    setTeam(next);
+  }
+
+  function handleAddTeamMember() {
+    setTeam([
+      ...team,
+      {
+        id: `team-${Date.now()}`,
+        name: "New Team Member",
+        role: "Senior Advisor / Director",
+        department: "Advisory",
+        bio: "Experienced specialist overseeing industrial park planning, client advisory, and timely project delivery.",
+        photo: "",
+        phone: "",
+        email: "",
+        linkedin: "",
+        instagram: "",
+        facebook: "",
+        twitter: "",
+        youtube: "",
+      },
+    ]);
+  }
+
+  function handleDeleteTeamMember(idx: number) {
+    setConfirmDialog({
+      isOpen: true,
+      title: "Remove Team Member",
+      message: `Remove ${team[idx]?.name || `Member #${idx + 1}`} from the /about page team roster?`,
+      action: () => {
+        setTeam(team.filter((_, i) => i !== idx));
+      },
+    });
+  }
+
   async function handleSaveAll() {
     setSaving(true);
     try {
@@ -308,16 +448,59 @@ export function ContentManager({ settings, onUpdate }: ContentManagerProps) {
         verticals,
         vision_mission: visionMission,
         media: nextMedia,
+        team,
       });
 
       setSiteInfo(nextSiteInfo);
-      addToast("success", "Changes Saved Successfully", "All hero slides, copy, verticals, and FAQs are updated live.");
+      setSavedSnapshot(
+        JSON.stringify({
+          siteInfo: nextSiteInfo,
+          heroSlides,
+          bottomHighlights,
+          overviewParagraphs,
+          verticals,
+          visionMission,
+          team,
+          facts,
+          highlights,
+          timeline,
+          faqs,
+        })
+      );
+      addToast("success", "Changes Saved Successfully", "All hero slides, copy, verticals, team profiles, and FAQs are updated live.");
     } catch (err) {
       addToast("error", "Failed to save", err instanceof Error ? err.message : "Error saving");
     } finally {
       setSaving(false);
     }
   }
+
+  function handleResetChanges() {
+    try {
+      const parsed = JSON.parse(savedSnapshot);
+      setSiteInfo(parsed.siteInfo);
+      setHeroSlides(parsed.heroSlides);
+      setBottomHighlights(parsed.bottomHighlights);
+      setOverviewParagraphs(parsed.overviewParagraphs);
+      setVerticals(parsed.verticals);
+      setVisionMission(parsed.visionMission);
+      setTeam(parsed.team);
+      setFacts(parsed.facts);
+      setHighlights(parsed.highlights);
+      setTimeline(parsed.timeline);
+      setFaqs(parsed.faqs);
+      addToast("info", "Edits Discarded", "Reverted back to the last saved configuration.");
+    } catch {
+      // Ignore parse fallback
+    }
+  }
+
+  useUnsavedChanges({
+    isDirty,
+    isSaving: saving,
+    onSave: handleSaveAll,
+    onDirtyChange,
+  });
 
   return (
     <div className="admin-card">
@@ -371,6 +554,30 @@ export function ContentManager({ settings, onUpdate }: ContentManagerProps) {
         }}
       />
 
+      <MediaPickerModal
+        isOpen={teamPicker.open}
+        onClose={() => setTeamPicker({ open: false })}
+        currentUrl={
+          teamPicker.memberIndex !== undefined && team[teamPicker.memberIndex]
+            ? team[teamPicker.memberIndex].photo
+            : undefined
+        }
+        title={
+          teamPicker.memberIndex !== undefined
+            ? `Choose Portrait for ${team[teamPicker.memberIndex]?.name || `Member #${teamPicker.memberIndex + 1}`}`
+            : "Choose Team Member Portrait"
+        }
+        onSelect={(url) => {
+          if (teamPicker.memberIndex !== undefined) {
+            const next = [...team];
+            next[teamPicker.memberIndex] = { ...next[teamPicker.memberIndex], photo: url };
+            setTeam(next);
+            addToast("info", "Member photo selected", "Click 'Save All Changes' to publish.");
+          }
+          setTeamPicker({ open: false });
+        }}
+      />
+
       {/* Sleek Content Studio Action Header */}
       <div
         className="admin-content-toolbar"
@@ -417,39 +624,42 @@ export function ContentManager({ settings, onUpdate }: ContentManagerProps) {
           </div>
         </div>
 
-        <button
-          type="button"
-          className="btn-gold"
-          onClick={handleSaveAll}
-          disabled={saving}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "8px",
-            padding: "9px 22px",
-            fontSize: "13.5px",
-            fontWeight: 700,
-            borderRadius: "6px",
-            boxShadow: "0 2px 10px rgba(212, 175, 55, 0.22)",
-            cursor: saving ? "not-allowed" : "pointer",
-          }}
-        >
-          {saving ? (
-            <>
-              <span className="status-dot-pulse" style={{ background: "#000" }} />
-              <span>Saving Changes…</span>
-            </>
-          ) : (
-            <>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
-                <polyline points="17 21 17 13 7 13 7 21" />
-                <polyline points="7 3 7 8 15 8" />
-              </svg>
-              <span>Save All Changes</span>
-            </>
-          )}
-        </button>
+        <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+          {isDirty && <span className="admin-dirty-pill">● Unsaved changes</span>}
+          <button
+            type="button"
+            className="btn-gold"
+            onClick={handleSaveAll}
+            disabled={saving}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              padding: "9px 22px",
+              fontSize: "13.5px",
+              fontWeight: 700,
+              borderRadius: "6px",
+              boxShadow: "0 2px 10px rgba(212, 175, 55, 0.22)",
+              cursor: saving ? "not-allowed" : "pointer",
+            }}
+          >
+            {saving ? (
+              <>
+                <span className="status-dot-pulse" style={{ background: "#000" }} />
+                <span>Saving Changes…</span>
+              </>
+            ) : (
+              <>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                  <polyline points="17 21 17 13 7 13 7 21" />
+                  <polyline points="7 3 7 8 15 8" />
+                </svg>
+                <span>Save All Changes</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Sub-tab Navigation */}
@@ -460,6 +670,7 @@ export function ContentManager({ settings, onUpdate }: ContentManagerProps) {
             { id: "overview", label: "🏢 Company Story" },
             { id: "verticals", label: "🏗️ 4 Verticals", count: verticals.length },
             { id: "vision", label: "🧭 Vision & Philosophy" },
+            { id: "team", label: "👥 Leadership & Team", count: team.length },
             { id: "public-copy", label: "🏷️ Section Headings" },
             { id: "facts", label: "📊 Project Facts", count: facts.length },
             { id: "faqs", label: "💬 Customer FAQs", count: faqs.length },
@@ -1465,7 +1676,461 @@ export function ContentManager({ settings, onUpdate }: ContentManagerProps) {
           </div>
         )}
 
-        {/* 5. FACTS STRIP TAB */}
+        {/* 5. LEADERSHIP & TEAM TAB (/about) */}
+        {activeSubTab === "team" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+            <div
+              className="admin-card-inner"
+              style={{
+                padding: "22px",
+                background: "var(--admin-bg-card-subtle)",
+                borderRadius: "10px",
+                border: "1px solid var(--admin-border-subtle)",
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "12px", marginBottom: "16px" }}>
+                <div>
+                  <h3 style={{ fontSize: "14.5px", fontWeight: 700, color: "var(--admin-text-main)", margin: "0 0 4px 0", display: "flex", alignItems: "center", gap: "8px" }}>
+                    <span>👥</span>
+                    <span>Leadership &amp; Team Section Settings (/about)</span>
+                  </h3>
+                  <p style={{ fontSize: "12px", color: "var(--admin-text-muted)", margin: 0 }}>
+                    Full admin control over visibility, section headings, portraits, roles, bios, and order on the /about page.
+                  </p>
+                </div>
+
+                <label
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    padding: "7px 12px",
+                    borderRadius: "8px",
+                    border: "1px solid var(--admin-border-subtle)",
+                    background: "var(--surface)",
+                    cursor: "pointer",
+                    fontSize: "12.5px",
+                    fontWeight: 600,
+                    color: "var(--admin-text-main)",
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={siteInfo.teamEnabled !== false}
+                    onChange={(e) => setSiteInfo({ ...siteInfo, teamEnabled: e.target.checked })}
+                    style={{ width: "15px", height: "15px", accentColor: "#b48a28" }}
+                  />
+                  <span>Show Team Section on /about</span>
+                </label>
+              </div>
+
+              <div className="admin-form-grid" style={{ gap: "14px" }}>
+                <div className="admin-field">
+                  <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--admin-text-main)", marginBottom: "4px" }}>
+                    Section Eyebrow Tag
+                  </label>
+                  <input
+                    type="text"
+                    className="admin-input"
+                    value={siteInfo.teamEyebrow || ""}
+                    onChange={(e) => setSiteInfo({ ...siteInfo, teamEyebrow: e.target.value })}
+                    placeholder="e.g. Leadership & Advisory"
+                  />
+                </div>
+                <div className="admin-field">
+                  <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--admin-text-main)", marginBottom: "4px" }}>
+                    Section Headline
+                  </label>
+                  <input
+                    type="text"
+                    className="admin-input"
+                    value={siteInfo.teamHeadline || ""}
+                    onChange={(e) => setSiteInfo({ ...siteInfo, teamHeadline: e.target.value })}
+                    placeholder="e.g. People Behind MAAS Developments"
+                  />
+                </div>
+                <div className="admin-field admin-field-full">
+                  <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--admin-text-main)", marginBottom: "4px" }}>
+                    Section Description
+                  </label>
+                  <textarea
+                    rows={2}
+                    className="admin-textarea"
+                    value={siteInfo.teamDescription || ""}
+                    onChange={(e) => setSiteInfo({ ...siteInfo, teamDescription: e.target.value })}
+                    placeholder="Experienced land planners, infrastructure engineers, and industrial advisors..."
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Team Roster Cards */}
+            <div
+              className="admin-card-inner"
+              style={{
+                padding: "22px",
+                background: "var(--admin-bg-card-subtle)",
+                borderRadius: "10px",
+                border: "1px solid var(--admin-border-subtle)",
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px", marginBottom: "18px" }}>
+                <div>
+                  <h3 style={{ fontSize: "14.5px", fontWeight: 700, color: "var(--admin-text-main)", margin: "0 0 3px 0" }}>
+                    Team Members Roster ({team.length})
+                  </h3>
+                  <p style={{ fontSize: "12px", color: "var(--admin-text-muted)", margin: 0 }}>
+                    Upload portraits or leave photo empty to automatically render a branded monogram badge.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="btn-gold"
+                  style={{ fontSize: "12.5px", padding: "8px 14px", borderRadius: "6px" }}
+                  onClick={handleAddTeamMember}
+                >
+                  + Add Team Member
+                </button>
+              </div>
+
+              {team.length === 0 ? (
+                <div style={{ padding: "24px", textAlign: "center", border: "1px dashed var(--admin-border-subtle)", borderRadius: "8px", color: "var(--admin-text-muted)", fontSize: "13px" }}>
+                  No team members configured yet. Click <strong>+ Add Team Member</strong> above to add leadership or advisory profiles.
+                </div>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+                  {team.map((member, idx) => {
+                    const initials = (member.name || "M")
+                      .split(/\s+/)
+                      .filter(Boolean)
+                      .slice(0, 2)
+                      .map((w) => w[0]?.toUpperCase() || "")
+                      .join("") || "MV";
+
+                    return (
+                      <div
+                        key={member.id || idx}
+                        style={{
+                          padding: "16px",
+                          background: "var(--surface)",
+                          border: "1px solid var(--admin-border-subtle)",
+                          borderRadius: "10px",
+                        }}
+                      >
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px", marginBottom: "14px", paddingBottom: "10px", borderBottom: "1px solid var(--admin-border-subtle)" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                            <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--admin-gold)", background: "rgba(181, 134, 48, 0.14)", padding: "3px 9px", borderRadius: "4px" }}>
+                              MEMBER 0{idx + 1} OF 0{team.length}
+                            </span>
+                            <strong style={{ fontSize: "13.5px", color: "var(--admin-text-main)" }}>
+                              {member.name || "Unnamed Member"}
+                            </strong>
+                          </div>
+
+                          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                            <button
+                              type="button"
+                              className="btn-secondary"
+                              style={{ padding: "4px 9px", fontSize: "11.5px" }}
+                              disabled={idx === 0}
+                              onClick={() => handleMoveTeamMember(idx, "up")}
+                            >
+                              ▲ Up
+                            </button>
+                            <button
+                              type="button"
+                              className="btn-secondary"
+                              style={{ padding: "4px 9px", fontSize: "11.5px" }}
+                              disabled={idx === team.length - 1}
+                              onClick={() => handleMoveTeamMember(idx, "down")}
+                            >
+                              ▼ Down
+                            </button>
+                            <button
+                              type="button"
+                              className="btn-danger"
+                              style={{ padding: "4px 10px", fontSize: "11.5px" }}
+                              onClick={() => handleDeleteTeamMember(idx)}
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "18px", alignItems: "start" }}>
+                          <div>
+                            <div
+                              style={{
+                                position: "relative",
+                                width: "100%",
+                                maxWidth: "220px",
+                                aspectRatio: "4 / 4.2",
+                                borderRadius: "8px",
+                                overflow: "hidden",
+                                border: "1px solid var(--admin-border-subtle)",
+                                background: "linear-gradient(145deg, #16221e 0%, #0b110f 100%)",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                              }}
+                            >
+                              {member.photo ? (
+                                <Image
+                                  src={member.photo}
+                                  alt={member.name || "Team Member"}
+                                  fill
+                                  style={{ objectFit: "cover", objectPosition: "center top" }}
+                                  unoptimized={member.photo.endsWith(".svg") || member.photo.startsWith("data:")}
+                                />
+                              ) : (
+                                <div style={{ textAlign: "center", color: "#d4af37" }}>
+                                  <div style={{ fontSize: "28px", fontWeight: 700, fontFamily: "serif", letterSpacing: "0.06em" }}>{initials}</div>
+                                  <div style={{ fontSize: "10px", textTransform: "uppercase", letterSpacing: "0.14em", color: "rgba(255,255,255,0.65)", marginTop: "4px" }}>Monogram Mode</div>
+                                </div>
+                              )}
+                            </div>
+
+                            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "10px", maxWidth: "220px" }}>
+                              <button
+                                type="button"
+                                className="btn-secondary"
+                                style={{ flex: 1, fontSize: "11.5px", padding: "6px 8px" }}
+                                onClick={() => setTeamPicker({ open: true, memberIndex: idx })}
+                              >
+                                🖼️ Library
+                              </button>
+                              <label className="btn-secondary" style={{ flex: 1, fontSize: "11.5px", padding: "6px 8px", textAlign: "center", cursor: "pointer" }}>
+                                {uploadingTeamIdx === idx ? "Uploading…" : "📁 Upload"}
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  style={{ display: "none" }}
+                                  disabled={uploadingTeamIdx === idx}
+                                  onChange={(e) => handleTeamPhotoUpload(idx, e)}
+                                />
+                              </label>
+                              {member.photo && (
+                                <button
+                                  type="button"
+                                  className="btn-secondary"
+                                  style={{ width: "100%", fontSize: "11px", padding: "4px 8px" }}
+                                  onClick={() => {
+                                    const next = [...team];
+                                    next[idx] = { ...next[idx], photo: "" };
+                                    setTeam(next);
+                                  }}
+                                >
+                                  Clear Photo (Use Monogram)
+                                </button>
+                              )}
+                            </div>
+                          </div>
+
+                          <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 170px), 1fr))", gap: "10px" }}>
+                              <div>
+                                <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--admin-text-main)", marginBottom: "4px", display: "block" }}>
+                                  Full Name
+                                </label>
+                                <input
+                                  type="text"
+                                  className="admin-input"
+                                  value={member.name}
+                                  onChange={(e) => {
+                                    const next = [...team];
+                                    next[idx] = { ...next[idx], name: e.target.value };
+                                    setTeam(next);
+                                  }}
+                                  placeholder="e.g. Rajeshwar Sharma"
+                                />
+                              </div>
+
+                              <div>
+                                <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--admin-text-main)", marginBottom: "4px", display: "block" }}>
+                                  Role / Designation
+                                </label>
+                                <input
+                                  type="text"
+                                  className="admin-input"
+                                  value={member.role}
+                                  onChange={(e) => {
+                                    const next = [...team];
+                                    next[idx] = { ...next[idx], role: e.target.value };
+                                    setTeam(next);
+                                  }}
+                                  placeholder="e.g. Managing Director"
+                                />
+                              </div>
+                            </div>
+
+                            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 170px), 1fr))", gap: "10px" }}>
+                              <div>
+                                <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--admin-text-main)", marginBottom: "4px", display: "block" }}>
+                                  Department Badge (Optional)
+                                </label>
+                                <input
+                                  type="text"
+                                  className="admin-input"
+                                  value={member.department || ""}
+                                  onChange={(e) => {
+                                    const next = [...team];
+                                    next[idx] = { ...next[idx], department: e.target.value };
+                                    setTeam(next);
+                                  }}
+                                  placeholder="e.g. Land Strategy"
+                                />
+                              </div>
+
+                              <div>
+                                <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--admin-text-main)", marginBottom: "4px", display: "block" }}>
+                                  Mobile Number (Optional)
+                                </label>
+                                <input
+                                  type="tel"
+                                  className="admin-input"
+                                  value={member.phone || ""}
+                                  onChange={(e) => {
+                                    const next = [...team];
+                                    next[idx] = { ...next[idx], phone: e.target.value };
+                                    setTeam(next);
+                                  }}
+                                  placeholder="+91 98765 43210"
+                                />
+                              </div>
+
+                              <div>
+                                <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--admin-text-main)", marginBottom: "4px", display: "block" }}>
+                                  Direct Email (Optional)
+                                </label>
+                                <input
+                                  type="email"
+                                  className="admin-input"
+                                  value={member.email || ""}
+                                  onChange={(e) => {
+                                    const next = [...team];
+                                    next[idx] = { ...next[idx], email: e.target.value };
+                                    setTeam(next);
+                                  }}
+                                  placeholder="director@maasventures.com"
+                                />
+                              </div>
+                            </div>
+
+                            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 170px), 1fr))", gap: "10px" }}>
+                              <div>
+                                <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--admin-text-main)", marginBottom: "4px", display: "block" }}>
+                                  LinkedIn URL (Optional)
+                                </label>
+                                <input
+                                  type="url"
+                                  className="admin-input"
+                                  value={member.linkedin || ""}
+                                  onChange={(e) => {
+                                    const next = [...team];
+                                    next[idx] = { ...next[idx], linkedin: e.target.value };
+                                    setTeam(next);
+                                  }}
+                                  placeholder="https://linkedin.com/in/..."
+                                />
+                              </div>
+
+                              <div>
+                                <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--admin-text-main)", marginBottom: "4px", display: "block" }}>
+                                  Instagram URL (Optional)
+                                </label>
+                                <input
+                                  type="url"
+                                  className="admin-input"
+                                  value={member.instagram || ""}
+                                  onChange={(e) => {
+                                    const next = [...team];
+                                    next[idx] = { ...next[idx], instagram: e.target.value };
+                                    setTeam(next);
+                                  }}
+                                  placeholder="https://instagram.com/..."
+                                />
+                              </div>
+
+                              <div>
+                                <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--admin-text-main)", marginBottom: "4px", display: "block" }}>
+                                  Facebook URL (Optional)
+                                </label>
+                                <input
+                                  type="url"
+                                  className="admin-input"
+                                  value={member.facebook || ""}
+                                  onChange={(e) => {
+                                    const next = [...team];
+                                    next[idx] = { ...next[idx], facebook: e.target.value };
+                                    setTeam(next);
+                                  }}
+                                  placeholder="https://facebook.com/..."
+                                />
+                              </div>
+
+                              <div>
+                                <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--admin-text-main)", marginBottom: "4px", display: "block" }}>
+                                  X / Twitter URL (Optional)
+                                </label>
+                                <input
+                                  type="url"
+                                  className="admin-input"
+                                  value={member.twitter || ""}
+                                  onChange={(e) => {
+                                    const next = [...team];
+                                    next[idx] = { ...next[idx], twitter: e.target.value };
+                                    setTeam(next);
+                                  }}
+                                  placeholder="https://x.com/..."
+                                />
+                              </div>
+
+                              <div>
+                                <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--admin-text-main)", marginBottom: "4px", display: "block" }}>
+                                  YouTube URL (Optional)
+                                </label>
+                                <input
+                                  type="url"
+                                  className="admin-input"
+                                  value={member.youtube || ""}
+                                  onChange={(e) => {
+                                    const next = [...team];
+                                    next[idx] = { ...next[idx], youtube: e.target.value };
+                                    setTeam(next);
+                                  }}
+                                  placeholder="https://youtube.com/..."
+                                />
+                              </div>
+                            </div>
+
+                            <div>
+                              <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--admin-text-main)", marginBottom: "4px", display: "block" }}>
+                                Profile Bio &amp; Responsibilities
+                              </label>
+                              <textarea
+                                rows={2}
+                                className="admin-textarea"
+                                value={member.bio}
+                                onChange={(e) => {
+                                  const next = [...team];
+                                  next[idx] = { ...next[idx], bio: e.target.value };
+                                  setTeam(next);
+                                }}
+                                placeholder="Short background on experience, domain expertise, and development oversight..."
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* 6. FACTS STRIP TAB */}
         {activeSubTab === "facts" && (
           <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
             <div
@@ -1659,6 +2324,15 @@ export function ContentManager({ settings, onUpdate }: ContentManagerProps) {
           </div>
         )}
       </div>
+
+      <StickySaveBar
+        isDirty={isDirty}
+        saving={saving}
+        onSave={handleSaveAll}
+        onDiscard={handleResetChanges}
+        saveLabel="Save All Changes"
+        sectionLabel="Page Content & Copy"
+      />
     </div>
   );
 }

@@ -160,6 +160,11 @@ export function SiteFooter({
               Twitter
             </a>
           )}
+          {socialLinks.youtube && (
+            <a href={socialLinks.youtube} target="_blank" rel="noopener noreferrer">
+              YouTube
+            </a>
+          )}
           <Link href="/contact">Legal Disclaimer</Link>
           <a href="#top" className="back-top">
             Back to top ↑

@@ -10,6 +10,7 @@ import {
   defaultSeo,
   defaultVerticals,
   defaultVisionMission,
+  defaultTeam,
   defaultProjects,
   defaultBlogs,
   SiteSettings,
@@ -197,6 +198,11 @@ export const defaultSiteSettings: SiteSettings = {
     blogHeadline: "Industrial Land Insights & Market Intelligence.",
     blogDescription:
       "In-depth analysis on state manufacturing incentives, expressway logistics corridors, and technical site planning for factory owners and institutional investors.",
+    teamEnabled: true,
+    teamEyebrow: "Leadership & Advisory",
+    teamHeadline: "People Behind MAAS Developments",
+    teamDescription:
+      "Experienced land planners, infrastructure engineers, and industrial advisors guiding every development from acquisition through enterprise possession.",
     phone: "+91 98765 43210",
     whatsapp: "+91 98765 43210",
     email: "enquiry@maasventures.com",
@@ -221,6 +227,7 @@ export const defaultSiteSettings: SiteSettings = {
   },
   verticals: defaultVerticals,
   vision_mission: defaultVisionMission,
+  team: defaultTeam,
   social_links: {
     linkedin: "https://linkedin.com",
     instagram: "https://instagram.com",
@@ -318,6 +325,10 @@ export function normalizeSettings(raw: Partial<SiteSettings>): SiteSettings {
     ...defaultSiteSettings.vision_mission,
     ...(result.vision_mission || {}),
   };
+
+  result.team = Array.isArray(result.team)
+    ? result.team
+    : defaultSiteSettings.team;
 
   result.social_links = {
     ...defaultSiteSettings.social_links,

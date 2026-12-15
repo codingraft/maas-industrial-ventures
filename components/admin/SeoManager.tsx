@@ -1,10 +1,12 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useMemo } from "react";
 import Image from "next/image";
 import { SeoSettings, SiteSettings } from "@/lib/types";
 import { ToastContainer, ConfirmModal, ToastMessage } from "@/components/admin/AdminDialogs";
 import { AdminTabs } from "@/components/admin/ui/AdminTabs";
+import { StickySaveBar } from "@/components/admin/ui/StickySaveBar";
+import { useUnsavedChanges } from "@/components/admin/ui/useUnsavedChanges";
 import { uploadImage } from "@/lib/imageOptimizer";
 import { MediaPickerModal } from "@/components/admin/MediaPickerModal";
 
@@ -12,10 +14,12 @@ interface SeoManagerProps {
   initialSeo: SeoSettings;
   media: SiteSettings["media"];
   onUpdate: (updated: SeoSettings) => Promise<void>;
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
-export function SeoManager({ initialSeo, media, onUpdate }: SeoManagerProps) {
+export function SeoManager({ initialSeo, media, onUpdate, onDirtyChange }: SeoManagerProps) {
   const [seo, setSeo] = useState<SeoSettings>(initialSeo);
+  const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify(initialSeo));
   const [activeSubTab, setActiveSubTab] = useState<"general" | "social" | "indexing" | "schema">("general");
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -44,11 +48,14 @@ export function SeoManager({ initialSeo, media, onUpdate }: SeoManagerProps) {
     }, 4500);
   }
 
+  const isDirty = useMemo(() => JSON.stringify(seo) !== savedSnapshot, [seo, savedSnapshot]);
+
   async function handleSave(e?: React.FormEvent) {
     if (e) e.preventDefault();
     setSaving(true);
     try {
       await onUpdate(seo);
+      setSavedSnapshot(JSON.stringify(seo));
       notify("SEO & Social Metadata updated successfully!", "success");
     } catch {
       notify("Failed to save SEO settings. Please try again.", "error");
@@ -56,6 +63,22 @@ export function SeoManager({ initialSeo, media, onUpdate }: SeoManagerProps) {
       setSaving(false);
     }
   }
+
+  function handleDiscard() {
+    try {
+      setSeo(JSON.parse(savedSnapshot) as SeoSettings);
+      notify("Unsaved SEO edits discarded.", "info");
+    } catch {
+      // Ignore parse fallback
+    }
+  }
+
+  useUnsavedChanges({
+    isDirty,
+    isSaving: saving,
+    onSave: () => handleSave(),
+    onDirtyChange,
+  });
 
   async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -121,14 +144,17 @@ export function SeoManager({ initialSeo, media, onUpdate }: SeoManagerProps) {
               Manage how MAAS Industrial Ventures ranks on Google, displays on search result pages (SERPs), and shares on WhatsApp, LinkedIn, and Facebook.
             </p>
           </div>
-          <button
-            type="button"
-            className="btn-gold"
-            onClick={() => handleSave()}
-            disabled={saving}
-          >
-            {saving ? "Saving..." : "Save SEO Settings"}
-          </button>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+            {isDirty && <span className="admin-dirty-pill">● Unsaved changes</span>}
+            <button
+              type="button"
+              className="btn-gold"
+              onClick={() => handleSave()}
+              disabled={saving}
+            >
+              {saving ? "Saving..." : "Save SEO Settings"}
+            </button>
+          </div>
         </div>
 
         {/* Sub-Tabs Navigation */}
@@ -562,6 +588,15 @@ export function SeoManager({ initialSeo, media, onUpdate }: SeoManagerProps) {
           setSeo((prev) => ({ ...prev, ogImage: url }));
           notify("Social Share (OG) image selected from Media Library!", "success");
         }}
+      />
+
+      <StickySaveBar
+        isDirty={isDirty}
+        saving={saving}
+        onSave={() => handleSave()}
+        onDiscard={handleDiscard}
+        saveLabel="Save SEO Settings"
+        sectionLabel="SEO & Social Share"
       />
     </div>
   );

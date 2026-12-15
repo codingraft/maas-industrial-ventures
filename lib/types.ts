@@ -94,6 +94,22 @@ export type VisionMissionPhilosophy = {
   philosophyText: string;
 };
 
+export type TeamMember = {
+  id: string;
+  name: string;
+  role: string;
+  department?: string;
+  bio: string;
+  photo: string;
+  phone?: string;
+  email?: string;
+  linkedin?: string;
+  instagram?: string;
+  facebook?: string;
+  twitter?: string;
+  youtube?: string;
+};
+
 export type ProjectItem = {
   id: string;
   title: string;
@@ -245,6 +261,10 @@ export type SiteSettings = {
     blogEyebrow?: string;
     blogHeadline?: string;
     blogDescription?: string;
+    teamEnabled?: boolean;
+    teamEyebrow?: string;
+    teamHeadline?: string;
+    teamDescription?: string;
     phone: string;
     whatsapp: string;
     email: string;
@@ -269,6 +289,7 @@ export type SiteSettings = {
   };
   verticals: DevelopmentVertical[];
   vision_mission: VisionMissionPhilosophy;
+  team?: TeamMember[];
   social_links: {
     linkedin: string;
     instagram: string;
@@ -343,6 +364,54 @@ export const defaultVisionMission: VisionMissionPhilosophy = {
   philosophyText:
     "At MAAS Industrial Ventures, we believe development is about creating possibilities. Every industrial hub, every industrial plot and every residential development takes place to move businesses, investments and communities forward.",
 };
+
+export const defaultTeam: TeamMember[] = [
+  {
+    id: "team-1",
+    name: "Executive Board",
+    role: "Managing Director & Promoter",
+    department: "Land Strategy",
+    bio: "Guides institutional land acquisition, statutory planning clearances, and long-term industrial corridor expansion across Western Uttar Pradesh.",
+    photo: "",
+    phone: "",
+    email: "",
+    linkedin: "",
+    instagram: "",
+    facebook: "",
+    twitter: "",
+    youtube: "",
+  },
+  {
+    id: "team-2",
+    name: "Development & Planning Desk",
+    role: "Head of Infrastructure Engineering",
+    department: "Civil & Utilities",
+    bio: "Oversees 45–52 ft heavy-duty RCC road networks, high-tension power feeders, plot demarcation, and integrated drainage execution.",
+    photo: "",
+    phone: "",
+    email: "",
+    linkedin: "",
+    instagram: "",
+    facebook: "",
+    twitter: "",
+    youtube: "",
+  },
+  {
+    id: "team-3",
+    name: "Enterprise Advisory Team",
+    role: "Director — Industrial Allocations & MSME",
+    department: "Investor Relations",
+    bio: "Assists manufacturers, warehousing operators, and investors with plot selection, site visits, and UP MSME Promotion Policy 2022 documentation.",
+    photo: "",
+    phone: "",
+    email: "",
+    linkedin: "",
+    instagram: "",
+    facebook: "",
+    twitter: "",
+    youtube: "",
+  },
+];
 
 export const defaultProjects: ProjectItem[] = [
   {

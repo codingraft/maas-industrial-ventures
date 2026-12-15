@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import type { SmtpConfigInput, SmtpPublicConfig } from "@/lib/types";
 import { CardSkeleton } from "@/components/admin/ui/AdminSkeleton";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
+import { StickySaveBar } from "@/components/admin/ui/StickySaveBar";
+import { useUnsavedChanges } from "@/components/admin/ui/useUnsavedChanges";
 
 type ProviderPreset = {
   id: string;
@@ -64,7 +66,11 @@ function splitEmails(raw: string): string[] {
     .filter(Boolean);
 }
 
-export function SmtpSettingsForm() {
+interface SmtpSettingsFormProps {
+  onDirtyChange?: (dirty: boolean) => void;
+}
+
+export function SmtpSettingsForm({ onDirtyChange }: SmtpSettingsFormProps) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -92,29 +98,105 @@ export function SmtpSettingsForm() {
   const [replyToEnquirer, setReplyToEnquirer] = useState(true);
   const [sendAutoAck, setSendAutoAck] = useState(false);
   const [testRecipient, setTestRecipient] = useState("");
+  const [savedSnapshot, setSavedSnapshot] = useState<string>("");
+  const lastSavedConfigRef = useRef<SmtpPublicConfig | null>(null);
+
+  function buildConfigSnapshot(fields: {
+    enabled: boolean;
+    host: string;
+    port: number;
+    secure: boolean;
+    username: string;
+    password: string;
+    clearPassword: boolean;
+    fromName: string;
+    fromEmail: string;
+    toEmailsText: string;
+    ccEmailsText: string;
+    subjectPrefix: string;
+    replyToEnquirer: boolean;
+    sendAutoAck: boolean;
+  }) {
+    return JSON.stringify(fields);
+  }
 
   function applyPublicConfig(cfg: SmtpPublicConfig) {
-    setEnabled(Boolean(cfg.enabled));
-    setHost(cfg.host || "");
-    setPort(Number(cfg.port) || 587);
-    setSecure(Boolean(cfg.secure));
-    setUsername(cfg.username || "");
+    lastSavedConfigRef.current = cfg;
+    const nextEnabled = Boolean(cfg.enabled);
+    const nextHost = cfg.host || "";
+    const nextPort = Number(cfg.port) || 587;
+    const nextSecure = Boolean(cfg.secure);
+    const nextUsername = cfg.username || "";
+    const nextFromName = cfg.fromName || "MAAS Industrial Ventures";
+    const nextFromEmail = cfg.fromEmail || "";
+    const nextToEmailsText = (cfg.toEmails || []).join(", ");
+    const nextCcEmailsText = (cfg.ccEmails || []).join(", ");
+    const nextSubjectPrefix = cfg.subjectPrefix || "[New Lead]";
+    const nextReplyToEnquirer = cfg.replyToEnquirer !== false;
+    const nextSendAutoAck = Boolean(cfg.sendAutoAck);
+
+    setEnabled(nextEnabled);
+    setHost(nextHost);
+    setPort(nextPort);
+    setSecure(nextSecure);
+    setUsername(nextUsername);
     setPassword("");
     setClearPassword(false);
     setHasPassword(Boolean(cfg.hasPassword));
     setSource(cfg.source || "none");
     setUpdatedAt(cfg.updatedAt);
-    setFromName(cfg.fromName || "MAAS Industrial Ventures");
-    setFromEmail(cfg.fromEmail || "");
-    setToEmailsText((cfg.toEmails || []).join(", "));
-    setCcEmailsText((cfg.ccEmails || []).join(", "));
-    setSubjectPrefix(cfg.subjectPrefix || "[New Lead]");
-    setReplyToEnquirer(cfg.replyToEnquirer !== false);
-    setSendAutoAck(Boolean(cfg.sendAutoAck));
+    setFromName(nextFromName);
+    setFromEmail(nextFromEmail);
+    setToEmailsText(nextToEmailsText);
+    setCcEmailsText(nextCcEmailsText);
+    setSubjectPrefix(nextSubjectPrefix);
+    setReplyToEnquirer(nextReplyToEnquirer);
+    setSendAutoAck(nextSendAutoAck);
     if (!testRecipient && cfg.toEmails?.length > 0) {
       setTestRecipient(cfg.toEmails[0]);
     }
+    setSavedSnapshot(
+      buildConfigSnapshot({
+        enabled: nextEnabled,
+        host: nextHost,
+        port: nextPort,
+        secure: nextSecure,
+        username: nextUsername,
+        password: "",
+        clearPassword: false,
+        fromName: nextFromName,
+        fromEmail: nextFromEmail,
+        toEmailsText: nextToEmailsText,
+        ccEmailsText: nextCcEmailsText,
+        subjectPrefix: nextSubjectPrefix,
+        replyToEnquirer: nextReplyToEnquirer,
+        sendAutoAck: nextSendAutoAck,
+      })
+    );
   }
+
+  const currentSnapshot = useMemo(
+    () =>
+      buildConfigSnapshot({
+        enabled,
+        host,
+        port: Number(port) || 587,
+        secure,
+        username,
+        password,
+        clearPassword,
+        fromName,
+        fromEmail,
+        toEmailsText,
+        ccEmailsText,
+        subjectPrefix,
+        replyToEnquirer,
+        sendAutoAck,
+      }),
+    [enabled, host, port, secure, username, password, clearPassword, fromName, fromEmail, toEmailsText, ccEmailsText, subjectPrefix, replyToEnquirer, sendAutoAck]
+  );
+
+  const isDirty = !loading && Boolean(savedSnapshot) && currentSnapshot !== savedSnapshot;
 
   useEffect(() => {
     let cancelled = false;
@@ -161,8 +243,7 @@ export function SmtpSettingsForm() {
     };
   }
 
-  async function handleSave(e: React.FormEvent) {
-    e.preventDefault();
+  async function saveChanges() {
     setSaving(true);
     setStatusMessage(null);
     setTestResult(null);
@@ -193,6 +274,25 @@ export function SmtpSettingsForm() {
       setSaving(false);
     }
   }
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    await saveChanges();
+  }
+
+  function handleDiscard() {
+    if (lastSavedConfigRef.current) {
+      applyPublicConfig(lastSavedConfigRef.current);
+      setStatusMessage(null);
+    }
+  }
+
+  useUnsavedChanges({
+    isDirty,
+    isSaving: saving,
+    onSave: saveChanges,
+    onDirtyChange,
+  });
 
   async function handleSendTest() {
     setTesting(true);
@@ -651,6 +751,15 @@ export function SmtpSettingsForm() {
           </div>
         )}
       </div>
+
+      <StickySaveBar
+        isDirty={isDirty}
+        saving={saving}
+        onSave={saveChanges}
+        onDiscard={handleDiscard}
+        saveLabel="Save SMTP Settings"
+        sectionLabel="SMTP & Email Alerts"
+      />
     </form>
   );
 }

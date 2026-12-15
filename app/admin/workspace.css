@@ -108,3 +108,170 @@
 .article-mode-group button { min-height: 34px; padding: .35rem .75rem; font: inherit; font-weight: 600; color: var(--admin-text-main); border: 0; border-radius: 4px; background: transparent; cursor: pointer; }
 .article-mode-group button:hover { background: var(--admin-bg-hover); }
 .article-mode-group button[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+
+/* Sticky Page Content Header Toolbar */
+.admin-content-toolbar {
+  position: sticky;
+  top: 56px;
+  z-index: 25;
+  background: var(--admin-bg-card, var(--surface));
+  margin-inline: -24px;
+  margin-top: -24px;
+  padding: 16px 24px !important;
+  border-radius: 8px 8px 0 0;
+  box-shadow: 0 4px 14px rgba(15, 27, 23, 0.04);
+}
+
+/* Floating Sticky Save Bar for long Admin editors */
+.admin-main-content {
+  padding-bottom: 92px;
+}
+.admin-sticky-save-bar {
+  position: fixed;
+  bottom: 16px;
+  left: calc(var(--admin-sidebar-width, 250px) + 28px);
+  right: 28px;
+  z-index: 40;
+  margin: 0 auto;
+  max-width: 1240px;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: var(--obsidian);
+  color: var(--white);
+  border: 1px solid color-mix(in srgb, var(--gold) 65%, var(--obsidian-border));
+  box-shadow: 0 18px 42px rgba(15, 27, 23, 0.34);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  transition: left var(--admin-transition, 0.2s ease);
+}
+.sidebar-is-collapsed .admin-sticky-save-bar,
+body:has(.sidebar-is-collapsed) .admin-sticky-save-bar {
+  left: calc(var(--admin-sidebar-collapsed, 72px) + 28px);
+}
+.sticky-save-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.sticky-save-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold-light);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold-light) 24%, transparent);
+  flex-shrink: 0;
+}
+.sticky-save-copy {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 13px;
+}
+.sticky-save-copy strong {
+  color: var(--white);
+  font-weight: 700;
+}
+.sticky-save-copy span {
+  color: var(--on-dark);
+  font-size: 12px;
+}
+.sticky-save-copy kbd {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 11px;
+  font-family: inherit;
+  color: var(--gold-light);
+}
+.sticky-save-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.sticky-save-discard {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--obsidian-border);
+  background: transparent;
+  color: var(--on-dark);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.sticky-save-discard:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--white);
+}
+.sticky-save-submit {
+  min-height: 36px;
+  padding: 7px 18px;
+  border-radius: 6px;
+  border: 1px solid var(--gold);
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  color: var(--obsidian);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.16s ease;
+}
+.sticky-save-submit:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.sticky-save-submit:disabled,
+.sticky-save-discard:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.admin-dirty-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+@media (max-width: 900px) {
+  .admin-content-toolbar {
+    top: 52px;
+    margin-inline: -14px;
+    margin-top: -14px;
+    padding: 12px 14px !important;
+  }
+  .admin-main-content {
+    padding-bottom: 96px !important;
+  }
+  .admin-sticky-save-bar,
+  .sidebar-is-collapsed .admin-sticky-save-bar,
+  body:has(.sidebar-is-collapsed) .admin-sticky-save-bar {
+    left: 14px;
+    right: 14px;
+    bottom: 12px;
+    padding: 10px 14px;
+  }
+}
+@media (max-width: 640px) {
+  .admin-sticky-save-bar {
+    bottom: 10px;
+    padding: 10px 12px;
+  }
+  .sticky-save-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .sticky-save-submit {
+    flex: 1;
+  }
+}

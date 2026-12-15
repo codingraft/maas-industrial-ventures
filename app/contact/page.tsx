@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { FloatingContact } from "@/components/FloatingContact";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { FaqSection } from "@/components/FaqSection";
+import { SocialGlyph, resolveSocialLinks } from "@/components/ui/SocialIcons";
 import { getAllSettings, defaultContent } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -146,6 +147,31 @@ export default async function ContactPage() {
                   <p>Inbound plot requirement submissions are assigned to a dedicated project engineer within 2 business hours.</p>
                 </div>
               </div>
+
+              {(() => {
+                const channels = resolveSocialLinks(social_links);
+                if (channels.length === 0) return null;
+                return (
+                  <div className="contact-social-strip" aria-label="Official Social Channels">
+                    <span className="contact-social-label">Official Channels</span>
+                    <div className="contact-social-links">
+                      {channels.map((ch) => (
+                        <a
+                          key={ch.key}
+                          href={ch.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="team-social-icon-link"
+                          aria-label={ch.label}
+                          title={ch.label}
+                        >
+                          <SocialGlyph channel={ch.key} />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
 
             {/* Right Allocation Form Card */}

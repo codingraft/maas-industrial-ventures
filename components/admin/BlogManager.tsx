@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { BlogPost } from "@/lib/types";
@@ -10,6 +10,7 @@ import { TableSkeleton } from "@/components/admin/ui/AdminSkeleton";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { AdminToolbar, AdminSearchInput } from "@/components/admin/ui/AdminToolbar";
 import { AdminTabs, TabOption } from "@/components/admin/ui/AdminTabs";
+import { useUnsavedChanges } from "@/components/admin/ui/useUnsavedChanges";
 import { uploadImage } from "@/lib/imageOptimizer";
 import { MediaPickerModal } from "@/components/admin/MediaPickerModal";
 
@@ -32,10 +33,11 @@ const BLOG_STUDIO_TABS: TabOption<BlogStudioTab>[] = [
   { id: "publishing", label: "2. Publishing, Cover & SEO" },
 ];
 
-export function BlogManager() {
+export function BlogManager({ onDirtyChange }: { onDirtyChange?: (dirty: boolean) => void } = {}) {
   const [blogs, setBlogs] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingBlog, setEditingBlog] = useState<BlogPost | null>(null);
+  const [studioSnapshot, setStudioSnapshot] = useState<string>("");
   const [studioTab, setStudioTab] = useState<BlogStudioTab>("writing");
   const [uploadingImage, setUploadingImage] = useState(false);
   const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
@@ -187,6 +189,7 @@ export function BlogManager() {
       keywords: [],
     };
     setEditingBlog(newPost);
+    setStudioSnapshot(JSON.stringify(newPost));
     setStudioTab("writing");
 
     if (updateUrl && typeof window !== "undefined") {
@@ -213,7 +216,9 @@ export function BlogManager() {
       }
     }
 
-    setEditingBlog({ ...target });
+    const draft = { ...target };
+    setEditingBlog(draft);
+    setStudioSnapshot(JSON.stringify(draft));
     setStudioTab("writing");
 
     if (updateUrl && typeof window !== "undefined") {
@@ -224,14 +229,36 @@ export function BlogManager() {
     }
   }
 
-  function handleCloseStudio() {
+  const isStudioDirty = useMemo(
+    () => Boolean(editingBlog && studioSnapshot && JSON.stringify(editingBlog) !== studioSnapshot),
+    [editingBlog, studioSnapshot]
+  );
+
+  function closeStudioImmediate() {
     setEditingBlog(null);
+    setStudioSnapshot("");
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
       url.searchParams.delete("edit");
       url.searchParams.delete("action");
       window.history.pushState({}, "", url.toString());
     }
+  }
+
+  function handleCloseStudio() {
+    if (isStudioDirty) {
+      setConfirmDialog({
+        isOpen: true,
+        title: "Discard Unsaved Article Edits?",
+        message: "You have unsaved edits to this article. Discard them and return to the catalog?",
+        action: () => {
+          setConfirmDialog((prev) => ({ ...prev, isOpen: false }));
+          closeStudioImmediate();
+        },
+      });
+      return;
+    }
+    closeStudioImmediate();
   }
 
   async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
@@ -275,7 +302,7 @@ export function BlogManager() {
         throw new Error(data.error || "Failed to save article");
       }
       addToast("success", "Article published / saved successfully!");
-      handleCloseStudio();
+      closeStudioImmediate();
       fetchBlogs();
     } catch (err: unknown) {
       addToast("error", "Save failed", err instanceof Error ? err.message : "Save failed");
@@ -283,6 +310,13 @@ export function BlogManager() {
       setSaving(false);
     }
   }
+
+  useUnsavedChanges({
+    isDirty: isStudioDirty,
+    isSaving: saving,
+    onSave: editingBlog ? handleSave : undefined,
+    onDirtyChange,
+  });
 
   function handleDelete(id: string, title: string) {
     setConfirmDialog({
@@ -339,6 +373,7 @@ export function BlogManager() {
           </div>
 
           <div className="studio-header-actions desktop-only">
+            {isStudioDirty && <span className="admin-dirty-pill">● Unsaved</span>}
             <span style={{ fontSize: "12px", color: "var(--admin-text-muted)", marginRight: "4px" }}>
               {wordCount} words • {editingBlog.readTime}
             </span>
@@ -729,8 +764,18 @@ export function BlogManager() {
           }}
         />
 
-        {/* In-app toasts */}
+        {/* In-app toasts & confirmation modal */}
         <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+        <ConfirmModal
+          isOpen={confirmDialog.isOpen}
+          title={confirmDialog.title}
+          message={confirmDialog.message}
+          confirmLabel="Discard"
+          cancelLabel="Keep Editing"
+          isDanger={true}
+          onConfirm={confirmDialog.action}
+          onCancel={() => setConfirmDialog((prev) => ({ ...prev, isOpen: false }))}
+        />
       </div>
     );
   }

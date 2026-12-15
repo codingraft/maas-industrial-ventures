@@ -56,6 +56,7 @@ export async function PATCH(request: Request) {
     "content",
     "verticals",
     "vision_mission",
+    "team",
   ];
 
   try {
