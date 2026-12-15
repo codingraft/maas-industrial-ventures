@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import { getAllSettings } from "@/lib/db";
+import {
+  DEFAULT_CANONICAL_ORIGIN,
+  extractGoogleVerificationToken,
+  normalizeCanonicalUrl,
+} from "@/lib/seo";
 import { EnquiryModal } from "@/components/EnquiryModal";
 import "./globals.css";
-
-function extractGoogleVerificationToken(raw?: string): string | undefined {
-  const trimmed = (raw || "").trim();
-  if (!trimmed) return undefined;
-  const metaMatch = trimmed.match(/content=["']([^"']+)["']/i);
-  if (metaMatch?.[1]) return metaMatch[1].trim();
-  return trimmed;
-}
 
 export async function generateMetadata(): Promise<Metadata> {
   let settings;
@@ -18,16 +15,20 @@ export async function generateMetadata(): Promise<Metadata> {
     settings = await getAllSettings();
   } catch {
     return {
+      metadataBase: new URL(DEFAULT_CANONICAL_ORIGIN),
       title: "MAAS Industrial Ventures Pvt Limited | High-Capacity Industrial Infrastructure",
       description:
         "MAAS Industrial Ventures delivers high-capacity, infrastructure-ready industrial addresses engineered for modern manufacturing, strategic warehousing, and institutional capital.",
+      alternates: {
+        canonical: DEFAULT_CANONICAL_ORIGIN,
+      },
     };
   }
 
   const seo = settings.seo;
   const siteInfo = settings.site_info;
 
-  const siteUrl = seo?.canonicalUrl || "https://maasindustrialventures.com";
+  const siteUrl = normalizeCanonicalUrl(seo?.canonicalUrl);
   const title = seo?.metaTitle || `${siteInfo?.brandName || "MAAS Industrial Ventures"} | High-Capacity Industrial Infrastructure`;
   const description = seo?.metaDescription || siteInfo?.introduction || "A considered industrial address for businesses planning what comes next.";
 
@@ -121,7 +122,7 @@ export default async function RootLayout({
                 "@type": "RealEstateListing",
                 name: seo.ogTitle || seo.metaTitle || siteInfo.brandName,
                 description: seo.metaDescription || siteInfo.introduction,
-                url: seo.canonicalUrl || "https://maasindustrialventures.com",
+                url: normalizeCanonicalUrl(seo.canonicalUrl),
                 telephone: siteInfo.phone,
                 address: {
                   "@type": "PostalAddress",

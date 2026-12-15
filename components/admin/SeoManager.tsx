@@ -479,16 +479,28 @@ export function SeoManager({ initialSeo, media, onUpdate, onDirtyChange }: SeoMa
 
             {/* Google Search Console Verification */}
             <div className="form-row">
-              <label className="form-label">Google Search Console Verification Token</label>
+              <label className="form-label">Google Search Console HTML Tag Token</label>
               <input
                 type="text"
                 className="admin-input-field"
                 value={seo.googleSiteVerification}
-                onChange={(e) => setSeo({ ...seo, googleSiteVerification: e.target.value.trim() })}
-                placeholder="e.g. d_XXXXX-XXXXXXXXXXXXXXX or verification code"
+                onChange={(e) => setSeo({ ...seo, googleSiteVerification: e.target.value })}
+                placeholder="e.g. d_XXXXX-XXXXXXXXXXXXXXX or full <meta ...> tag"
               />
+              {(/\.html$/i.test(seo.googleSiteVerification.trim()) ||
+                /^google-site-verification\s*:/i.test(seo.googleSiteVerification.trim())) && (
+                <div className="form-help" style={{ color: "#b45309", marginTop: "6px" }}>
+                  This looks like an HTML verification filename (e.g.{" "}
+                  <code>google159f212445d78f4a.html</code>), not an HTML tag token. Keep the
+                  file inside <code>public/</code> and leave this field empty unless you also use
+                  Google&apos;s <code>&lt;meta&gt;</code> tag method.
+                </div>
+              )}
               <div className="form-help">
-                Injected as <code>&lt;meta name=&quot;google-site-verification&quot; content=&quot;...&quot; /&gt;</code> to verify ownership with Google.
+                Optional HTML-tag method: injected as{" "}
+                <code>&lt;meta name=&quot;google-site-verification&quot; content=&quot;...&quot; /&gt;</code>.
+                If you verified via an uploaded <code>google*.html</code> file in <code>public/</code>,
+                this field can remain blank.
               </div>
             </div>
 

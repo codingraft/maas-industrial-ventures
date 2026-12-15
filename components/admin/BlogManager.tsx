@@ -660,7 +660,7 @@ export function BlogManager({ onDirtyChange }: { onDirtyChange?: (dirty: boolean
                   <div className="serp-url-row" style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "4px" }}>
                     <span style={{ fontSize: "12px" }}>🌐</span>
                     <span style={{ fontSize: "11.5px", color: "var(--admin-text-dim)" }}>
-                      maasventures.com &rsaquo; blog &rsaquo; {editingBlog.slug || "your-slug"}
+                      maasindustrialventures.com &rsaquo; blog &rsaquo; {editingBlog.slug || "your-slug"}
                     </span>
                   </div>
                   <div style={{ fontSize: "15px", fontWeight: 600, color: "#60a5fa", lineHeight: 1.3, marginBottom: "4px" }}>

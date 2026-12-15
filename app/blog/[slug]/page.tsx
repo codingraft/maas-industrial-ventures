@@ -9,6 +9,7 @@ import { Arrow } from "@/components/ui/Arrow";
 import { ShareArticleButtons } from "@/components/ShareArticleButtons";
 import { getAllSettings, getBlogPostBySlug, getBlogPosts, getProjects } from "@/lib/db";
 import { formatMarkdown } from "@/lib/markdown";
+import { normalizeCanonicalUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -95,7 +96,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   }
 
   const { site_info, sections, media, social_links, seo } = settings;
-  const canonicalOrigin = (seo?.canonicalUrl || "https://maasindustrialventures.com").replace(/\/$/, "");
+  const canonicalOrigin = normalizeCanonicalUrl(seo?.canonicalUrl);
 
   // Filter other articles
   const relatedPosts = allPosts.filter((p) => p.slug !== post.slug).slice(0, 3);
