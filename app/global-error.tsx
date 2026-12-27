@@ -8,7 +8,7 @@ export default function GlobalError({
 }: {
   error: Error & { digest?: string };
   reset: () => void;
-}) {
+}) { 
   useEffect(() => {
     console.error("Root application error:", error);
   }, [error]);
