@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { getAllSettings } from "@/lib/db";
 import {
@@ -6,8 +6,31 @@ import {
   extractGoogleVerificationToken,
   normalizeCanonicalUrl,
 } from "@/lib/seo";
+import { resolveSocialLinks } from "@/components/ui/SocialIcons";
 import { EnquiryModal } from "@/components/EnquiryModal";
 import "./globals.css";
+
+function normalizeHexColor(raw: string | undefined, fallback: string): string {
+  const trimmed = (raw || "").trim();
+  return /^#[0-9a-fA-F]{6}$/.test(trimmed) ? trimmed : fallback;
+}
+
+export async function generateViewport(): Promise<Viewport> {
+  try {
+    const settings = await getAllSettings();
+    return {
+      themeColor: normalizeHexColor(settings.seo?.themeColor, "#1b2b26"),
+      width: "device-width",
+      initialScale: 1,
+    };
+  } catch {
+    return {
+      themeColor: "#1b2b26",
+      width: "device-width",
+      initialScale: 1,
+    };
+  }
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   let settings;
@@ -32,7 +55,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = seo?.metaTitle || `${siteInfo?.brandName || "MAAS Industrial Ventures"} | High-Capacity Industrial Infrastructure`;
   const description = seo?.metaDescription || siteInfo?.introduction || "A considered industrial address for businesses planning what comes next.";
 
-  let ogImageUrl = seo?.ogImage || "/images/hero-1.jpg";
+  const rawOg = (seo?.ogImage || "").trim();
+  let ogImageUrl =
+    !rawOg || rawOg === "/images/hero-1.jpg"
+      ? "/images/og-default.jpg"
+      : rawOg;
   if (!ogImageUrl.startsWith("http")) {
     const cleanUrl = siteUrl.replace(/\/$/, "");
     const cleanImg = ogImageUrl.replace(/^\//, "");
@@ -43,6 +70,9 @@ export async function generateMetadata(): Promise<Metadata> {
     ? seo.keywords.split(",").map((k) => k.trim()).filter(Boolean)
     : undefined;
 
+  const customFavicon = (seo?.faviconUrl || "").trim();
+  const customAppleIcon = (seo?.appleTouchIconUrl || "").trim();
+
   return {
     metadataBase: new URL(siteUrl),
     title,
@@ -51,6 +81,15 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: {
       canonical: siteUrl,
     },
+    ...(customFavicon || customAppleIcon
+      ? {
+          icons: {
+            icon: customFavicon || "/favicon.ico",
+            shortcut: customFavicon || "/favicon.ico",
+            apple: customAppleIcon || customFavicon || "/apple-icon.png",
+          },
+        }
+      : {}),
     robots: {
       index: seo?.robotsIndex ?? true,
       follow: seo?.robotsFollow ?? true,
@@ -112,23 +151,57 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <head>
-        {/* Schema.org Structured Data (JSON-LD) for Rich Google Snippets */}
+        {/* Schema.org Structured Data (@graph: Organization + WebSite) */}
         {seo?.structuredDataEnabled && siteInfo && (
           <script
             type="application/ld+json"
             dangerouslySetInnerHTML={{
               __html: JSON.stringify({
                 "@context": "https://schema.org",
-                "@type": "RealEstateListing",
-                name: seo.ogTitle || seo.metaTitle || siteInfo.brandName,
-                description: seo.metaDescription || siteInfo.introduction,
-                url: normalizeCanonicalUrl(seo.canonicalUrl),
-                telephone: siteInfo.phone,
-                address: {
-                  "@type": "PostalAddress",
-                  streetAddress: siteInfo.address,
-                  addressCountry: "IN",
-                },
+                "@graph": [
+                  {
+                    "@type": "Organization",
+                    "@id": `${normalizeCanonicalUrl(seo.canonicalUrl)}/#organization`,
+                    name: siteInfo.brandName,
+                    url: normalizeCanonicalUrl(seo.canonicalUrl),
+                    logo: (() => {
+                      const rawLogo = (seo.faviconUrl || "/images/maas-mark.png").trim();
+                      if (/^https?:\/\//i.test(rawLogo)) return rawLogo;
+                      const base = normalizeCanonicalUrl(seo.canonicalUrl);
+                      return `${base}/${rawLogo.replace(/^\//, "")}`;
+                    })(),
+                    description: seo.metaDescription || siteInfo.introduction,
+                    telephone: siteInfo.phone || undefined,
+                    email: siteInfo.email || undefined,
+                    address: siteInfo.address
+                      ? {
+                          "@type": "PostalAddress",
+                          streetAddress: siteInfo.address,
+                          addressCountry: "IN",
+                        }
+                      : undefined,
+                    sameAs: resolveSocialLinks(settings?.social_links).map((s) => s.url),
+                    contactPoint: siteInfo.phone
+                      ? [
+                          {
+                            "@type": "ContactPoint",
+                            telephone: siteInfo.phone,
+                            contactType: seo.orgContactType || "sales",
+                            areaServed: "IN",
+                          },
+                        ]
+                      : undefined,
+                  },
+                  {
+                    "@type": "WebSite",
+                    "@id": `${normalizeCanonicalUrl(seo.canonicalUrl)}/#website`,
+                    name: siteInfo.brandName,
+                    url: normalizeCanonicalUrl(seo.canonicalUrl),
+                    publisher: {
+                      "@id": `${normalizeCanonicalUrl(seo.canonicalUrl)}/#organization`,
+                    },
+                  },
+                ],
               }).replace(/</g, "\\u003c"),
             }}
           />

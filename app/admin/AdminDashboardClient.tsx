@@ -330,9 +330,14 @@ export function AdminDashboardClient({
         <div className="admin-sidebar-header">
           <a href="/admin" className="admin-sidebar-logo" title="MAAS Admin Dashboard">
             {sidebarCollapsed && !sidebarOpen ? (
-              <div className="admin-sidebar-collapsed-monogram" aria-label="MAAS">
-                M
-              </div>
+              <Image
+                src={settings.seo?.faviconUrl || "/images/maas-mark.png"}
+                alt="MAAS"
+                width={34}
+                height={34}
+                unoptimized={(settings.seo?.faviconUrl || "").endsWith(".svg") || (settings.seo?.faviconUrl || "").startsWith("data:")}
+                style={{ borderRadius: "8px", objectFit: "cover" }}
+              />
             ) : (
               <Image
                 src="/images/maas-logo-white.svg"
@@ -566,7 +571,7 @@ export function AdminDashboardClient({
             <div className="sidebar-user-avatar">AD</div>
             <div className="sidebar-user-info">
               <div className="sidebar-user-name">Administrator</div>
-              <div className="sidebar-user-role">MAAS Ventures</div>
+              <div className="sidebar-user-role">MAAS Industrial Ventures</div>
             </div>
             <button
               type="button"

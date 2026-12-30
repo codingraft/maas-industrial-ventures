@@ -219,6 +219,17 @@ export type SeoSettings = {
   googleSiteVerification: string;
   bingSiteVerification: string;
   structuredDataEnabled: boolean;
+  faviconUrl?: string;
+  appleTouchIconUrl?: string;
+  themeColor?: string;
+  backgroundColor?: string;
+  manifestName?: string;
+  manifestShortName?: string;
+  manifestDescription?: string;
+  notFoundTitle?: string;
+  notFoundDescription?: string;
+  faqSchemaEnabled?: boolean;
+  orgContactType?: string;
 };
 
 export type SiteSettings = {
@@ -854,15 +865,28 @@ export const defaultSeo: SeoSettings = {
   ogTitle: "MAAS Industrial Ventures Pvt. Limited | Developing Land. Building Opportunities.",
   ogDescription:
     "Creating Industrial Hubs & Residential Developments for a Better Tomorrow. High-grade industrial plots in Ghaziabad and Hapur.",
-  ogImage: "https://images.unsplash.com/photo-1758304481470-e575d1d44efa?auto=format&fit=crop&w=1600&q=85",
+  ogImage: "/images/og-default.jpg",
   ogType: "website",
   twitterCard: "summary_large_image",
-  twitterHandle: "@maasventures",
+  twitterHandle: "",
   robotsIndex: true,
   robotsFollow: true,
   googleSiteVerification: "",
   bingSiteVerification: "",
   structuredDataEnabled: true,
+  faviconUrl: "/images/maas-mark.png",
+  appleTouchIconUrl: "/apple-icon.png",
+  themeColor: "#1b2b26",
+  backgroundColor: "#f5f4ef",
+  manifestName: "MAAS Industrial Ventures Pvt. Limited",
+  manifestShortName: "MAAS Ventures",
+  manifestDescription:
+    "Integrated industrial hubs, demarcated industrial plots, and planned residential developments across strategic corridors in India.",
+  notFoundTitle: "Page Not Found",
+  notFoundDescription:
+    "The page or project link you opened may have moved or is no longer available. Explore our active industrial developments or return to the homepage.",
+  faqSchemaEnabled: true,
+  orgContactType: "sales",
 };
 
 export type PaginatedResult<T> = {

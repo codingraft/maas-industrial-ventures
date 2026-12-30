@@ -13,6 +13,7 @@ import { CardSlider } from "@/components/ui/CardSlider";
 import styles from "./project.module.css";
 import { Arrow } from "@/components/ui/Arrow";
 import { getAllSettings, getProjects, getProjectBySlug } from "@/lib/db";
+import { normalizeCanonicalUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -64,13 +65,47 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
     notFound();
   }
 
-  const { site_info, sections, media, social_links } = settings;
+  const { site_info, sections, media, social_links, seo } = settings;
+  const canonicalOrigin = normalizeCanonicalUrl(seo?.canonicalUrl);
   const otherProjects = allProjects.filter((p) => p.id !== project.id && p.slug !== project.slug);
   const coverSrc = !project.coverImage || project.coverImage === "https://images.unsplash.com/photo-1758304481470-e575d1d44efa?auto=format&fit=crop&w=1600&q=85"
     ? "/images/industrial-hero.webp" : project.coverImage;
   const facts = [["Plot sizes", project.plotSizes], ["Internal roads", project.roadWidth],
     ["Location", project.location || project.addressShort], ["Availability", project.status]];
   const cleanWa = site_info.whatsapp.replace(/\D/g, "");
+
+  const projectSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "RealEstateListing",
+        name: project.title,
+        description: project.shortDescription || project.fullDescription.slice(0, 200),
+        url: `${canonicalOrigin}/projects/${encodeURIComponent(project.slug)}`,
+        image: coverSrc.startsWith("http") ? coverSrc : `${canonicalOrigin}${coverSrc.startsWith("/") ? coverSrc : `/${coverSrc}`}`,
+        address: project.location
+          ? {
+              "@type": "PostalAddress",
+              streetAddress: project.location,
+              addressCountry: "IN",
+            }
+          : undefined,
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${canonicalOrigin}/` },
+          { "@type": "ListItem", position: 2, name: "Projects", item: `${canonicalOrigin}/projects` },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: project.title,
+            item: `${canonicalOrigin}/projects/${encodeURIComponent(project.slug)}`,
+          },
+        ],
+      },
+    ],
+  };
 
   const hasFeatures = project.features && project.features.length > 0;
   const hasConnectivity = project.connectivity && project.connectivity.length > 0;
@@ -87,6 +122,14 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
       />
 
       <main className={"project-detail-page " + styles.page} id="top">
+        {seo?.structuredDataEnabled !== false && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(projectSchema).replace(/</g, "\\u003c"),
+            }}
+          />
+        )}
         <section className={"page-wrap " + styles.intro} aria-labelledby="project-title">
           <nav className="project-breadcrumbs" aria-label="Breadcrumb">
             <Link href="/">Home</Link>

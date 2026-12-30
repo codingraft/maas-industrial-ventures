@@ -20,11 +20,13 @@ interface SeoManagerProps {
 export function SeoManager({ initialSeo, media, onUpdate, onDirtyChange }: SeoManagerProps) {
   const [seo, setSeo] = useState<SeoSettings>(initialSeo);
   const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify(initialSeo));
-  const [activeSubTab, setActiveSubTab] = useState<"general" | "social" | "indexing" | "schema">("general");
+  const [activeSubTab, setActiveSubTab] = useState<"general" | "social" | "branding" | "indexing" | "schema">("general");
   const [saving, setSaving] = useState(false);
-  const [uploadingImage, setUploadingImage] = useState(false);
-  const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
+  const [uploadingField, setUploadingField] = useState<"ogImage" | "faviconUrl" | "appleTouchIconUrl" | null>(null);
+  const [pickerTarget, setPickerTarget] = useState<"ogImage" | "faviconUrl" | "appleTouchIconUrl" | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const faviconInputRef = useRef<HTMLInputElement>(null);
+  const appleIconInputRef = useRef<HTMLInputElement>(null);
 
   // In-app toasts & confirmation
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -80,21 +82,30 @@ export function SeoManager({ initialSeo, media, onUpdate, onDirtyChange }: SeoMa
     onDirtyChange,
   });
 
-  async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handleTargetedUpload(
+    field: "ogImage" | "faviconUrl" | "appleTouchIconUrl",
+    e: React.ChangeEvent<HTMLInputElement>
+  ) {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    setUploadingImage(true);
+    setUploadingField(field);
     try {
       const url = await uploadImage(file);
-      setSeo((prev) => ({ ...prev, ogImage: url }));
-      notify("Social Share (OG) image uploaded & converted to WebP successfully!", "success");
+      setSeo((prev) => ({ ...prev, [field]: url }));
+      const label =
+        field === "ogImage"
+          ? "Social Share (OG) image"
+          : field === "faviconUrl"
+            ? "Favicon / App Icon"
+            : "Apple Touch Icon";
+      notify(`${label} uploaded successfully! Click Save to publish.`, "success");
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Image upload failed";
       notify(msg, "error");
     } finally {
-      setUploadingImage(false);
-      if (fileInputRef.current) fileInputRef.current.value = "";
+      setUploadingField(null);
+      e.target.value = "";
     }
   }
 
@@ -105,14 +116,35 @@ export function SeoManager({ initialSeo, media, onUpdate, onDirtyChange }: SeoMa
   const isTitleOptimal = titleLen >= 40 && titleLen <= 65;
   const isDescOptimal = descLen >= 120 && descLen <= 165;
 
-  // Schema.org sample generation
+  const previewOrigin = (seo.canonicalUrl || "https://maasindustrialventures.com").replace(/\/$/, "");
+  const previewLogo = seo.faviconUrl || "/images/maas-mark.png";
   const generatedSchema = {
     "@context": "https://schema.org",
-    "@type": "RealEstateListing",
-    name: seo.ogTitle || seo.metaTitle || "MAAS Industrial Ventures",
-    description: seo.metaDescription,
-    url: seo.canonicalUrl || "https://maasindustrialventures.com",
-    image: seo.ogImage ? [seo.ogImage] : undefined,
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${previewOrigin}/#organization`,
+        name: seo.manifestName || "MAAS Industrial Ventures Pvt. Limited",
+        url: previewOrigin,
+        logo: /^https?:\/\//i.test(previewLogo)
+          ? previewLogo
+          : `${previewOrigin}/${previewLogo.replace(/^\//, "")}`,
+        description: seo.metaDescription,
+        contactPoint: [
+          {
+            "@type": "ContactPoint",
+            contactType: seo.orgContactType || "sales",
+            areaServed: "IN",
+          },
+        ],
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${previewOrigin}/#website`,
+        name: seo.manifestName || "MAAS Industrial Ventures Pvt. Limited",
+        url: previewOrigin,
+      },
+    ],
   };
 
   return (
@@ -162,7 +194,8 @@ export function SeoManager({ initialSeo, media, onUpdate, onDirtyChange }: SeoMa
           <AdminTabs
             tabs={[
               { id: "general", label: "Search Engine Meta" },
-              { id: "social", label: "Social Media & OpenGraph" },
+              { id: "social", label: "Social Share & OG" },
+              { id: "branding", label: "Branding & Manifest" },
               { id: "indexing", label: "Indexing & Webmasters" },
               { id: "schema", label: "Schema.org Structured Data" },
             ]}
@@ -356,27 +389,27 @@ export function SeoManager({ initialSeo, media, onUpdate, onDirtyChange }: SeoMa
                   style={{ flex: 1 }}
                   value={seo.ogImage}
                   onChange={(e) => setSeo({ ...seo, ogImage: e.target.value })}
-                  placeholder="/images/hero-1.jpg or uploaded URL"
+                  placeholder="/images/og-default.jpg or uploaded URL"
                 />
                 <input
                   type="file"
                   ref={fileInputRef}
                   style={{ display: "none" }}
                   accept="image/*"
-                  onChange={handleImageUpload}
+                  onChange={(e) => handleTargetedUpload("ogImage", e)}
                 />
                 <button
                   type="button"
                   className="btn-secondary"
                   onClick={() => fileInputRef.current?.click()}
-                  disabled={uploadingImage}
+                  disabled={uploadingField === "ogImage"}
                 >
-                  {uploadingImage ? "Uploading..." : "↑ Upload New"}
+                  {uploadingField === "ogImage" ? "Uploading..." : "↑ Upload New"}
                 </button>
                 <button
                   type="button"
                   className="btn-secondary"
-                  onClick={() => setMediaPickerOpen(true)}
+                  onClick={() => setPickerTarget("ogImage")}
                   title="Choose from Media Library"
                 >
                   Choose from Library
@@ -387,6 +420,7 @@ export function SeoManager({ initialSeo, media, onUpdate, onDirtyChange }: SeoMa
               <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
                 <span style={{ fontSize: "11px", color: "var(--admin-text-dim)" }}>Quick Presets:</span>
                 {[
+                  { label: "Default Brand Card", src: "/images/og-default.jpg" },
                   ...media.heroSlides.slice(0, 2).map((slide, index) => ({ label: "Hero Slide " + (index + 1), src: slide.src })),
                   { label: "Master Plan Blueprint", src: media.masterplanPlans[0]?.src },
                 ].filter(preset => preset.src).map(preset => (
@@ -423,7 +457,275 @@ export function SeoManager({ initialSeo, media, onUpdate, onDirtyChange }: SeoMa
                   className="admin-input-field"
                   value={seo.twitterHandle}
                   onChange={(e) => setSeo({ ...seo, twitterHandle: e.target.value })}
-                  placeholder="@maasventures"
+                  placeholder="@maasindustrialventures"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* =========================================================================
+            TAB 2.5: BRANDING, FAVICON, THEME COLOR, MANIFEST & 404 COPY
+            ========================================================================= */}
+        {activeSubTab === "branding" && (
+          <div className="seo-tab-pane">
+            {/* Live Browser Tab & Mobile Chrome Preview */}
+            <div className="serp-preview-box" style={{ marginBottom: "22px" }}>
+              <div className="serp-preview-header">
+                <span className="serp-header-title">Live Browser Tab &amp; App Theme Preview</span>
+                <span className="serp-tag">Favicon + Manifest</span>
+              </div>
+              <div
+                style={{
+                  borderRadius: "10px",
+                  overflow: "hidden",
+                  border: "1px solid var(--admin-border)",
+                  background: seo.backgroundColor || "#f5f4ef",
+                }}
+              >
+                <div
+                  style={{
+                    background: seo.themeColor || "#1b2b26",
+                    padding: "10px 14px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    color: "#ffffff",
+                  }}
+                >
+                  <Image
+                    src={seo.faviconUrl || "/images/maas-mark.png"}
+                    alt="Favicon preview"
+                    width={20}
+                    height={20}
+                    unoptimized={(seo.faviconUrl || "").endsWith(".svg") || (seo.faviconUrl || "").startsWith("data:")}
+                    style={{ borderRadius: "4px", objectFit: "cover", flexShrink: 0 }}
+                  />
+                  <span style={{ fontSize: "12.5px", fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    {seo.manifestShortName || "MAAS Ventures"} — {previewOrigin.replace(/^https?:\/\//, "")}
+                  </span>
+                </div>
+                <div style={{ padding: "12px 14px", fontSize: "12px", color: "#33483f" }}>
+                  App splash background: <strong>{seo.backgroundColor || "#f5f4ef"}</strong> · Browser bar: <strong>{seo.themeColor || "#1b2b26"}</strong>
+                </div>
+              </div>
+            </div>
+
+            {/* Favicon / App Icon */}
+            <div className="form-row">
+              <label className="form-label">Favicon / App Icon (Square 512×512 PNG recommended)</label>
+              <div style={{ display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" }}>
+                <div
+                  style={{
+                    width: "48px",
+                    height: "48px",
+                    borderRadius: "10px",
+                    overflow: "hidden",
+                    border: "1px solid var(--admin-border)",
+                    background: seo.themeColor || "#1b2b26",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                  }}
+                >
+                  <Image
+                    src={seo.faviconUrl || "/images/maas-mark.png"}
+                    alt="Site favicon"
+                    width={48}
+                    height={48}
+                    unoptimized={(seo.faviconUrl || "").endsWith(".svg") || (seo.faviconUrl || "").startsWith("data:")}
+                    style={{ objectFit: "cover" }}
+                  />
+                </div>
+                <input
+                  type="text"
+                  className="admin-input-field"
+                  style={{ flex: 1, minWidth: "200px" }}
+                  value={seo.faviconUrl || ""}
+                  onChange={(e) => setSeo({ ...seo, faviconUrl: e.target.value })}
+                  placeholder="/images/maas-mark.png"
+                />
+                <input
+                  type="file"
+                  ref={faviconInputRef}
+                  style={{ display: "none" }}
+                  accept="image/*"
+                  onChange={(e) => handleTargetedUpload("faviconUrl", e)}
+                />
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  disabled={uploadingField === "faviconUrl"}
+                  onClick={() => faviconInputRef.current?.click()}
+                >
+                  {uploadingField === "faviconUrl" ? "Uploading..." : "↑ Upload"}
+                </button>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => setPickerTarget("faviconUrl")}
+                >
+                  Library
+                </button>
+                <button
+                  type="button"
+                  className="btn-minimal"
+                  onClick={() => setSeo({ ...seo, faviconUrl: "/images/maas-mark.png" })}
+                >
+                  Reset
+                </button>
+              </div>
+              <div className="form-help">
+                Powers the browser tab icon, collapsed Admin sidebar mark, PWA icon, and Schema.org <code>Organization.logo</code>.
+              </div>
+            </div>
+
+            {/* Apple Touch Icon */}
+            <div className="form-row">
+              <label className="form-label">Apple Touch Icon (iOS Home Screen 180×180)</label>
+              <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
+                <input
+                  type="text"
+                  className="admin-input-field"
+                  style={{ flex: 1, minWidth: "200px" }}
+                  value={seo.appleTouchIconUrl || ""}
+                  onChange={(e) => setSeo({ ...seo, appleTouchIconUrl: e.target.value })}
+                  placeholder="/apple-icon.png"
+                />
+                <input
+                  type="file"
+                  ref={appleIconInputRef}
+                  style={{ display: "none" }}
+                  accept="image/*"
+                  onChange={(e) => handleTargetedUpload("appleTouchIconUrl", e)}
+                />
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  disabled={uploadingField === "appleTouchIconUrl"}
+                  onClick={() => appleIconInputRef.current?.click()}
+                >
+                  {uploadingField === "appleTouchIconUrl" ? "Uploading..." : "↑ Upload"}
+                </button>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => setPickerTarget("appleTouchIconUrl")}
+                >
+                  Library
+                </button>
+                <button
+                  type="button"
+                  className="btn-minimal"
+                  onClick={() => setSeo({ ...seo, appleTouchIconUrl: "/apple-icon.png" })}
+                >
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            {/* Theme & Background Colors */}
+            <div className="form-grid-2">
+              <div className="form-row">
+                <label className="form-label">Mobile Browser Theme Color</label>
+                <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                  <input
+                    type="color"
+                    value={/^#[0-9a-fA-F]{6}$/.test(seo.themeColor || "") ? seo.themeColor : "#1b2b26"}
+                    onChange={(e) => setSeo({ ...seo, themeColor: e.target.value })}
+                    style={{ width: "44px", height: "40px", padding: "2px", borderRadius: "6px", border: "1px solid var(--admin-border)", cursor: "pointer" }}
+                    aria-label="Browser theme color picker"
+                  />
+                  <input
+                    type="text"
+                    className="admin-input-field"
+                    style={{ flex: 1 }}
+                    value={seo.themeColor || ""}
+                    onChange={(e) => setSeo({ ...seo, themeColor: e.target.value })}
+                    placeholder="#1b2b26"
+                  />
+                </div>
+              </div>
+
+              <div className="form-row">
+                <label className="form-label">Web App Splash Background Color</label>
+                <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                  <input
+                    type="color"
+                    value={/^#[0-9a-fA-F]{6}$/.test(seo.backgroundColor || "") ? seo.backgroundColor : "#f5f4ef"}
+                    onChange={(e) => setSeo({ ...seo, backgroundColor: e.target.value })}
+                    style={{ width: "44px", height: "40px", padding: "2px", borderRadius: "6px", border: "1px solid var(--admin-border)", cursor: "pointer" }}
+                    aria-label="App background color picker"
+                  />
+                  <input
+                    type="text"
+                    className="admin-input-field"
+                    style={{ flex: 1 }}
+                    value={seo.backgroundColor || ""}
+                    onChange={(e) => setSeo({ ...seo, backgroundColor: e.target.value })}
+                    placeholder="#f5f4ef"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Web App Manifest Fields */}
+            <div className="form-grid-2">
+              <div className="form-row">
+                <label className="form-label">Web App Full Name (manifest.webmanifest)</label>
+                <input
+                  type="text"
+                  className="admin-input-field"
+                  value={seo.manifestName || ""}
+                  onChange={(e) => setSeo({ ...seo, manifestName: e.target.value })}
+                  placeholder="MAAS Industrial Ventures Pvt. Limited"
+                />
+              </div>
+
+              <div className="form-row">
+                <label className="form-label">Web App Short Name (Home Screen Label)</label>
+                <input
+                  type="text"
+                  className="admin-input-field"
+                  value={seo.manifestShortName || ""}
+                  onChange={(e) => setSeo({ ...seo, manifestShortName: e.target.value })}
+                  placeholder="MAAS Ventures"
+                />
+              </div>
+            </div>
+
+            <div className="form-row">
+              <label className="form-label">Web App Description</label>
+              <textarea
+                className="admin-textarea-field"
+                rows={2}
+                value={seo.manifestDescription || ""}
+                onChange={(e) => setSeo({ ...seo, manifestDescription: e.target.value })}
+                placeholder="Integrated industrial hubs, demarcated industrial plots, and planned residential developments."
+              />
+            </div>
+
+            {/* Branded 404 Copy */}
+            <div style={{ marginTop: "20px", paddingTop: "18px", borderTop: "1px solid var(--admin-border)" }}>
+              <div className="form-row">
+                <label className="form-label">Branded 404 Page Headline</label>
+                <input
+                  type="text"
+                  className="admin-input-field"
+                  value={seo.notFoundTitle || ""}
+                  onChange={(e) => setSeo({ ...seo, notFoundTitle: e.target.value })}
+                  placeholder="Page Not Found"
+                />
+              </div>
+              <div className="form-row">
+                <label className="form-label">Branded 404 Page Description</label>
+                <textarea
+                  className="admin-textarea-field"
+                  rows={2}
+                  value={seo.notFoundDescription || ""}
+                  onChange={(e) => setSeo({ ...seo, notFoundDescription: e.target.value })}
+                  placeholder="The page or project link you opened may have moved or is no longer available."
                 />
               </div>
             </div>
@@ -519,31 +821,34 @@ export function SeoManager({ initialSeo, media, onUpdate, onDirtyChange }: SeoMa
               </div>
             </div>
 
-            {/* Automatic Sitemap & Robots Note */}
+            {/* Automatic Sitemap, Robots & Live SEO Diagnostics */}
             <div className="seo-info-callout">
-              <div style={{ fontWeight: 700, color: "var(--admin-text-main)", marginBottom: "4px" }}>
-                ⚡ Auto-Generated XML Sitemap &amp; Robots.txt
+              <div style={{ fontWeight: 700, color: "var(--admin-text-main)", marginBottom: "6px" }}>
+                ⚡ Live SEO &amp; Branding Diagnostics
               </div>
-              <div style={{ fontSize: "12px", color: "var(--admin-text-muted)", lineHeight: 1.6 }}>
-                Next.js 15 automatically generates and serves your live XML Sitemap at{" "}
-                <a
-                  href="/sitemap.xml"
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{ color: "var(--admin-gold)", textDecoration: "underline" }}
-                >
-                  /sitemap.xml
-                </a>{" "}
-                and crawler instructions at{" "}
-                <a
-                  href="/robots.txt"
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{ color: "var(--admin-gold)", textDecoration: "underline" }}
-                >
-                  /robots.txt
-                </a>
-                . Both sync with your canonical domain and indexing preferences above.
+              <div style={{ fontSize: "12px", color: "var(--admin-text-muted)", lineHeight: 1.6, marginBottom: "10px" }}>
+                Click any link below to verify your live generated SEO &amp; branding endpoints:
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                {[
+                  { href: "/sitemap.xml", label: "Sitemap XML" },
+                  { href: "/robots.txt", label: "Robots.txt" },
+                  { href: "/manifest.webmanifest", label: "Web App Manifest" },
+                  { href: "/google159f212445d78f4a.html", label: "Google HTML File" },
+                  { href: seo.ogImage || "/images/og-default.jpg", label: "OG Share Image" },
+                  { href: seo.faviconUrl || "/images/maas-mark.png", label: "Favicon Mark" },
+                ].map((item) => (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-minimal"
+                    style={{ textDecoration: "none" }}
+                  >
+                    {item.label} ↗
+                  </a>
+                ))}
               </div>
             </div>
           </div>
@@ -554,11 +859,11 @@ export function SeoManager({ initialSeo, media, onUpdate, onDirtyChange }: SeoMa
             ========================================================================= */}
         {activeSubTab === "schema" && (
           <div className="seo-tab-pane">
-            <div className="admin-switch-card" style={{ marginBottom: "20px" }}>
+            <div className="admin-switch-card" style={{ marginBottom: "14px" }}>
               <div style={{ flex: 1 }}>
                 <div className="switch-card-title">Schema.org JSON-LD Structured Data</div>
                 <div className="switch-card-desc">
-                  Injects rich Google snippets metadata (&lt;script type=&quot;application/ld+json&quot;&gt;) for commercial real estate, corporate address, and industrial premises.
+                  Injects Organization, WebSite, and Project RealEstateListing rich snippets across the site.
                 </div>
               </div>
               <label className="switch">
@@ -569,6 +874,38 @@ export function SeoManager({ initialSeo, media, onUpdate, onDirtyChange }: SeoMa
                 />
                 <span className="slider round" />
               </label>
+            </div>
+
+            <div className="admin-switch-card" style={{ marginBottom: "18px" }}>
+              <div style={{ flex: 1 }}>
+                <div className="switch-card-title">FAQPage Rich Schema</div>
+                <div className="switch-card-desc">
+                  Outputs structured FAQ Q&amp;A schema on Homepage and /contact for Google rich answers and AI summaries.
+                </div>
+              </div>
+              <label className="switch">
+                <input
+                  type="checkbox"
+                  checked={seo.faqSchemaEnabled !== false}
+                  onChange={(e) => setSeo({ ...seo, faqSchemaEnabled: e.target.checked })}
+                />
+                <span className="slider round" />
+              </label>
+            </div>
+
+            <div className="form-row">
+              <label className="form-label">Organization Contact Type</label>
+              <select
+                className="filter-select"
+                style={{ width: "100%", maxWidth: "360px" }}
+                value={seo.orgContactType || "sales"}
+                onChange={(e) => setSeo({ ...seo, orgContactType: e.target.value })}
+              >
+                <option value="sales">Sales &amp; Plot Allocation (sales)</option>
+                <option value="customer support">Customer Support (customer support)</option>
+                <option value="reservations">Site Visit Reservations (reservations)</option>
+                <option value="billing support">Billing &amp; Accounts (billing support)</option>
+              </select>
             </div>
 
             {/* Live Generated JSON-LD Code Block */}
@@ -598,13 +935,27 @@ export function SeoManager({ initialSeo, media, onUpdate, onDirtyChange }: SeoMa
       </div>
 
       <MediaPickerModal
-        isOpen={mediaPickerOpen}
-        onClose={() => setMediaPickerOpen(false)}
-        currentUrl={seo.ogImage}
-        title="Select Social Share (OG) Image from Media Library"
+        isOpen={pickerTarget !== null}
+        onClose={() => setPickerTarget(null)}
+        currentUrl={
+          pickerTarget === "faviconUrl"
+            ? seo.faviconUrl || ""
+            : pickerTarget === "appleTouchIconUrl"
+              ? seo.appleTouchIconUrl || ""
+              : seo.ogImage
+        }
+        title={
+          pickerTarget === "faviconUrl"
+            ? "Select Favicon / App Icon"
+            : pickerTarget === "appleTouchIconUrl"
+              ? "Select Apple Touch Icon"
+              : "Select Social Share (OG) Image from Media Library"
+        }
         onSelect={(url) => {
-          setSeo((prev) => ({ ...prev, ogImage: url }));
-          notify("Social Share (OG) image selected from Media Library!", "success");
+          if (!pickerTarget) return;
+          setSeo((prev) => ({ ...prev, [pickerTarget]: url }));
+          notify("Image selected from Media Library! Click Save to publish.", "success");
+          setPickerTarget(null);
         }}
       />
 

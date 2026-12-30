@@ -76,7 +76,7 @@ const copySections: CopySectionDef[] = [
       { key: "blogSectionHeadline", label: "Homepage Blog Headline", placeholder: "Latest News & Investment Analysis" },
       { key: "blogSectionDescription", label: "Homepage Blog Description", placeholder: "Expert perspectives on industrial land, connectivity corridors, and policies.", isLong: true },
       { key: "blogEyebrow", label: "/blog Page Eyebrow", placeholder: "EDITORIAL STUDIO" },
-      { key: "blogHeadline", label: "/blog Page Headline", placeholder: "MAAS Ventures Intelligence" },
+      { key: "blogHeadline", label: "/blog Page Headline", placeholder: "MAAS Industrial Ventures Intelligence" },
       { key: "blogDescription", label: "/blog Page Subtitle", placeholder: "Stay informed on land acquisition, GST incentives, and industrial hub expansions.", isLong: true },
     ],
   },

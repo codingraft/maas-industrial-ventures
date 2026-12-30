@@ -12,6 +12,7 @@ interface FaqSectionProps {
   sectionNumber?: string;
   phone?: string;
   whatsapp?: string;
+  enableSchema?: boolean;
 }
 
 export function FaqSection({
@@ -22,6 +23,7 @@ export function FaqSection({
   sectionNumber = "06",
   phone,
   whatsapp,
+  enableSchema = true,
 }: FaqSectionProps) {
   // Keep first item open on desktop, collapse cleanly on compact mobile for fast scanning
   const [openId, setOpenId] = useState<string | null>(faqs[0]?.id || "faq-1");
@@ -51,8 +53,31 @@ export function FaqSection({
       )}`
     : undefined;
 
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs
+      .filter((f) => f.question?.trim() && f.answer?.trim())
+      .map((f) => ({
+        "@type": "Question",
+        name: f.question.trim(),
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: f.answer.trim(),
+        },
+      })),
+  };
+
   return (
     <section className="faq-section section-pad" id="faq" aria-label="Frequently Asked Questions">
+      {enableSchema && faqSchema.mainEntity.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(faqSchema).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
       <div className="page-wrap">
         <div className="faq-layout-split">
           {/* Left Column: Section Header & Direct Developer Advisory Card */}

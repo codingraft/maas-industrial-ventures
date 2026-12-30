@@ -197,6 +197,10 @@ export default async function ContactPage() {
             description={site_info.faqDescription || "Clear answers to plot allocation, road specifications, and state subsidy guidelines."}
             phone={site_info.phone}
             whatsapp={site_info.whatsapp}
+            enableSchema={
+              settings.seo?.structuredDataEnabled !== false &&
+              settings.seo?.faqSchemaEnabled !== false
+            }
           />
         </section>
       </main>

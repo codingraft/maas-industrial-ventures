@@ -132,6 +132,10 @@ export default async function Home() {
             description={site_info.faqDescription}
             phone={site_info?.phone}
             whatsapp={site_info?.whatsapp}
+            enableSchema={
+              settings.seo?.structuredDataEnabled !== false &&
+              settings.seo?.faqSchemaEnabled !== false
+            }
           />
         )}
 
