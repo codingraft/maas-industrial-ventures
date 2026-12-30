@@ -641,10 +641,32 @@
   margin-top: 4px;
 }
 
+@media (min-width: 1025px) {
+  .hero {
+    max-height: 920px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .hero-copy-column {
+    max-width: 900px;
+  }
+
+  .hero-desc-narrative {
+    font-size: 15px;
+    max-width: 700px;
+  }
+
+  .hero-highlights-strip {
+    max-width: 940px;
+  }
+}
+
 .hero-highlight-chip {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
   padding: 8px 12px;
   background: color-mix(in srgb, var(--obsidian) 72%, transparent);
   backdrop-filter: blur(10px);
@@ -2537,7 +2559,7 @@
 
 /* Speed-dial Popup Card */
 .advisory-speed-dial {
-  width: 310px;
+  width: min(310px, calc(100vw - 28px));
   background: color-mix(in srgb, var(--obsidian) 96%, transparent);
   border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
   border-radius: 12px;
@@ -4004,14 +4026,16 @@
 }
 
 .enquiry-modal-close {
-  position: absolute;
-  top: 18px;
-  right: 18px;
-  background: color-mix(in srgb, var(--white) 5%, transparent);
-  border: 1px solid color-mix(in srgb, var(--white) 15%, transparent);
+  position: sticky;
+  top: 0;
+  float: right;
+  z-index: 4;
+  margin-left: 12px;
+  background: color-mix(in srgb, var(--obsidian) 90%, transparent);
+  border: 1px solid color-mix(in srgb, var(--white) 20%, transparent);
   color: var(--on-dark-muted);
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -4277,12 +4301,44 @@
 /* Masterplan Showcase Card */
 .masterplan-showcase-card {
   display: grid;
-  grid-template-columns: 1.25fr 0.95fr;
+  grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr);
   background: var(--obsidian);
   border: 1px solid var(--obsidian-card);
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 20px 50px color-mix(in srgb, var(--shadow) 40%, transparent);
+}
+
+.masterplan-lightbox-figure {
+  display: flex;
+  flex-direction: column;
+  width: min(1240px, 92vw);
+  height: min(88dvh, 820px);
+  margin: 0;
+  gap: 12px;
+}
+
+.masterplan-lightbox-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+.masterplan-lightbox-caption {
+  position: static !important;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  background: color-mix(in srgb, var(--obsidian) 92%, transparent);
+  border: 1px solid color-mix(in srgb, var(--white) 14%, transparent);
+  border-radius: 8px;
+  color: var(--white);
+  font-size: 12.5px;
+  line-height: 1.4;
 }
 
 @media (max-width: 1000px) {
@@ -4722,6 +4778,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-bottom: 20px;
 }
 
@@ -5294,10 +5352,12 @@
   font-size: 13px;
   font-weight: 700;
   color: var(--ink);
-  line-height: 1.25;
-  white-space: nowrap;
+  line-height: 1.3;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* Clean Architectural Feature Checklist */
@@ -5573,7 +5633,8 @@
   scroll-behavior: smooth;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  padding: 4px 2px 8px;
+  padding: 10px 4px 16px;
+  margin: -6px -4px -10px;
 }
 
 .card-slider-track::-webkit-scrollbar {
@@ -5582,17 +5643,21 @@
 
 .card-slider-track.is-fit {
   overflow-x: visible;
-  padding: 0;
+  padding: 4px 0 8px;
+  margin: 0;
 }
 
 .card-slider-slide {
   scroll-snap-align: start;
   min-width: 0;
   display: flex;
+  align-items: stretch;
 }
 
 .card-slider-slide > * {
   width: 100%;
+  flex: 1 1 auto;
+  height: auto;
 }
 
 .card-slider-controls {
@@ -5795,7 +5860,124 @@
   }
 
   .card-slider-arrow {
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
   }
+
+  .plan-arrow-btn {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* =====================================================================
+   HOMEPAGE VISUAL-FIRST SPLIT OVERVIEW & MASTERPLAN NOTES DISCLOSURE
+   ===================================================================== */
+.overview-split-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(28px, 4.5vw, 56px);
+  align-items: center;
+  margin-top: 12px;
+}
+
+.overview-split-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.overview-split-copy .overview-heading h2 {
+  margin: 0;
+}
+
+.overview-prose-block .overview-lead-p {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+
+.overview-prose-block .overview-body-p {
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+
+.overview-split-copy .overview-cta-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.overview-split-media {
+  position: relative;
+  height: clamp(280px, 38vw, 430px);
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: 0 18px 44px color-mix(in srgb, var(--shadow) 8%, transparent);
+}
+
+@media (max-width: 1024px) {
+  .overview-split-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .overview-split-media {
+    height: clamp(220px, 44vw, 340px);
+    order: -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .overview-split-media {
+    height: 195px;
+  }
+
+  .overview-prose-block .overview-lead-p {
+    font-size: 14.5px;
+    line-height: 1.58;
+  }
+}
+
+.plan-notes-disclosure {
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--white) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--white) 10%, transparent);
+}
+
+.plan-notes-summary {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.plan-notes-summary::-webkit-details-marker {
+  display: none;
+}
+
+.plan-notes-summary::after {
+  content: "+";
+  font-size: 16px;
+  line-height: 1;
+  color: var(--gold-light);
+}
+
+.plan-notes-disclosure[open] .plan-notes-summary::after {
+  content: "−";
 }

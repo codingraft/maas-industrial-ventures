@@ -516,11 +516,11 @@ export function LeadsTable() {
                         }}
                         aria-label={`Status for lead ${lead.id}`}
                       >
-                        <option value="new" style={{ background: "#111827", color: "#60a5fa" }}>● New</option>
-                        <option value="contacted" style={{ background: "#111827", color: "#fbbf24" }}>● Contacted</option>
-                        <option value="qualified" style={{ background: "#111827", color: "#d4af37" }}>● Qualified</option>
-                        <option value="converted" style={{ background: "#111827", color: "#4ade80" }}>● Converted</option>
-                        <option value="archived" style={{ background: "#111827", color: "#94a3b8" }}>● Archived</option>
+                        <option value="new" style={{ background: "#ffffff", color: "#1d4ed8" }}>● New</option>
+                        <option value="contacted" style={{ background: "#ffffff", color: "#b45309" }}>● Contacted</option>
+                        <option value="qualified" style={{ background: "#ffffff", color: "#875d2d" }}>● Qualified</option>
+                        <option value="converted" style={{ background: "#ffffff", color: "#166534" }}>● Converted</option>
+                        <option value="archived" style={{ background: "#ffffff", color: "#475569" }}>● Archived</option>
                       </select>
                       {lead.email_status && lead.email_status !== "skipped" && (
                         <div style={{ marginTop: "6px" }} title={lead.email_error || lead.email_sent_at || ""}>

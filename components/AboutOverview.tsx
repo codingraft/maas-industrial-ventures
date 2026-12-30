@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Arrow } from "@/components/ui/Arrow";
 import { CardSlider } from "@/components/ui/CardSlider";
+import { ExpandableProse } from "@/components/ui/ExpandableProse";
 import { DevelopmentVertical, VisionMissionPhilosophy, SectionImage } from "@/lib/types";
 
 interface AboutOverviewProps {
@@ -62,45 +63,53 @@ export function AboutOverview({
     <section className="overview section-pad" id="overview">
       <div className="page-wrap">
         <p className="overview-kicker">{overviewEyebrow}</p>
-        <div className="overview-grid">
-          <div className="overview-heading">
-            <h2>
-              {headlineLines.map((line, index) => (
-                <span key={index} className="headline-part">
-                  {index > 0 && " "}
-                  {index > 0 && index === headlineLines.length - 1 ? <em>{line}</em> : line}
-                </span>
-              ))}
-            </h2>
-          </div>
-          <div className="overview-copy">
-            {overviewParagraphs.slice(0, 2).map((paragraph, index) => (
-              <p key={index} className={index === 0 ? "lead" : undefined}>{paragraph}</p>
-            ))}
-          </div>
-          <div className="overview-cta-wrap">
-            <Link className="button button-gold" href="/projects">{overviewCtaText} <Arrow /></Link>
-            <Link className="text-link" href="/about">About MAAS <Arrow diagonal /></Link>
-          </div>
-        </div>
+        <div className="overview-split-grid">
+          <div className="overview-split-copy">
+            <div className="overview-heading">
+              <h2>
+                {headlineLines.map((line, index) => (
+                  <span key={index} className="headline-part">
+                    {index > 0 && " "}
+                    {index > 0 && index === headlineLines.length - 1 ? <em>{line}</em> : line}
+                  </span>
+                ))}
+              </h2>
+            </div>
 
-        {/* Developer Hero Image Banner */}
-        {overviewImage?.src && (
-          <div className="overview-image image-frame">
-            <Image
-              src={overviewImage.src}
-              alt={overviewImage.alt || "MAAS Industrial Land Development"}
-              fill
-              sizes="(max-width: 900px) 100vw, 90vw"
+            <ExpandableProse
+              paragraphs={overviewParagraphs.slice(0, 2)}
+              initialCount={1}
+              expandLabel="Read more about MAAS"
+              collapseLabel="Show less"
+              leadClassName="overview-lead-p"
+              bodyClassName="overview-body-p"
+              className="overview-prose-block"
             />
-            <span className="image-caption">
-              {overviewImage.caption || "MAAS Industrial Ventures · Developing Land. Building Opportunities."}
-            </span>
-            <span className="image-stamp">
-              TRANSFORMING<br />LAND
-            </span>
+
+            <div className="overview-cta-wrap">
+              <Link className="button button-gold" href="/projects">{overviewCtaText} <Arrow /></Link>
+              <Link className="text-link" href="/about">About MAAS <Arrow diagonal /></Link>
+            </div>
           </div>
-        )}
+
+          {/* Developer Visual Feature Paired Alongside Headline */}
+          {overviewImage?.src && (
+            <div className="overview-split-media image-frame">
+              <Image
+                src={overviewImage.src}
+                alt={overviewImage.alt || "MAAS Industrial Land Development"}
+                fill
+                sizes="(max-width: 1024px) 100vw, 48vw"
+              />
+              <span className="image-caption">
+                {overviewImage.caption || "MAAS Industrial Ventures · Developing Land. Building Opportunities."}
+              </span>
+              <span className="image-stamp">
+                TRANSFORMING<br />LAND
+              </span>
+            </div>
+          )}
+        </div>
 
         {/* 4 Development Verticals Section */}
         <div className="verticals-container">

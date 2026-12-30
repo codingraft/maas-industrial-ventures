@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { resolveSocialLinks } from "@/components/ui/SocialIcons";
 
 interface SiteFooterProps {
   brandName?: string;
@@ -140,31 +141,16 @@ export function SiteFooter({
           {/pvt\.?\s*lim/i.test(brandName) ? brandName : `${brandName} Pvt. Limited`}. All rights reserved.
         </span>
         <div className="footer-legal">
-          {socialLinks.linkedin && (
-            <a href={socialLinks.linkedin} target="_blank" rel="noopener noreferrer">
-              LinkedIn
+          {resolveSocialLinks(socialLinks).map((channel) => (
+            <a
+              key={channel.key}
+              href={channel.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {channel.label}
             </a>
-          )}
-          {socialLinks.instagram && (
-            <a href={socialLinks.instagram} target="_blank" rel="noopener noreferrer">
-              Instagram
-            </a>
-          )}
-          {socialLinks.facebook && (
-            <a href={socialLinks.facebook} target="_blank" rel="noopener noreferrer">
-              Facebook
-            </a>
-          )}
-          {socialLinks.twitter && (
-            <a href={socialLinks.twitter} target="_blank" rel="noopener noreferrer">
-              Twitter
-            </a>
-          )}
-          {socialLinks.youtube && (
-            <a href={socialLinks.youtube} target="_blank" rel="noopener noreferrer">
-              YouTube
-            </a>
-          )}
+          ))}
           <Link href="/contact">Legal Disclaimer</Link>
           <a href="#top" className="back-top">
             Back to top ↑

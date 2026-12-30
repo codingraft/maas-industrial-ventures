@@ -94,6 +94,8 @@ export type VisionMissionPhilosophy = {
   philosophyText: string;
 };
 
+export type TeamPhotoPosition = "upper" | "top" | "center" | "contain";
+
 export type TeamMember = {
   id: string;
   name: string;
@@ -101,6 +103,7 @@ export type TeamMember = {
   department?: string;
   bio: string;
   photo: string;
+  photoPosition?: TeamPhotoPosition;
   phone?: string;
   email?: string;
   linkedin?: string;

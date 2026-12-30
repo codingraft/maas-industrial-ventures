@@ -6,7 +6,9 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { FloatingContact } from "@/components/FloatingContact";
 import { Arrow } from "@/components/ui/Arrow";
 import { CardSlider } from "@/components/ui/CardSlider";
-import { ContactMailIcon, ContactPhoneIcon, SocialGlyph, resolveSocialLinks } from "@/components/ui/SocialIcons";
+import { ExpandableProse } from "@/components/ui/ExpandableProse";
+import { PurposeShowcase } from "@/components/PurposeShowcase";
+import { TeamMembersSlider } from "@/components/TeamMembersSlider";
 import { getAllSettings } from "@/lib/db";
 import { defaultTeam } from "@/lib/types";
 
@@ -75,33 +77,26 @@ export default async function AboutPage() {
       />
 
       <main className="about-dedicated-page" id="top">
-        {/* About Hero Section */}
+        {/* About Visual-First Split Hero */}
         <section className="about-hero-section page-wrap">
-          <div className="section-label">
-            <span>01</span> / Company Profile &amp; Pedigree
-          </div>
-          <p className="eyebrow">{site_info.overviewEyebrow || "About MAAS Industrial Ventures Pvt. Limited"}</p>
-          <h1 className="about-hero-heading">
-            {site_info.overviewHeadline || (
-              <>
-                We Develop Land.<br />
-                <em>We Build Destinations.</em><br />
-                We Create Opportunities.
-              </>
-            )}
-          </h1>
-          <p className="about-hero-lead">
-            {site_info.introduction || "A considered land development enterprise engineering institutional manufacturing estates, demarcated industrial plots, and planned communities."}
-          </p>
-        </section>
-
-        {/* Narrative Split & Development Philosophy */}
-        <section className="about-narrative-section page-wrap">
-          <div className="about-narrative-grid">
-            <div className="about-narrative-left">
-              <h2 className="about-subheading">
-                Engineering Land Into Purposeful Destinations.
-              </h2>
+          <div className="about-hero-split">
+            <div className="about-hero-copy">
+              <div className="section-label">
+                <span>01</span> / Company Profile &amp; Pedigree
+              </div>
+              <p className="eyebrow">{site_info.overviewEyebrow || "About MAAS Industrial Ventures Pvt. Limited"}</p>
+              <h1 className="about-hero-heading">
+                {site_info.overviewHeadline || (
+                  <>
+                    We Develop Land.<br />
+                    <em>We Build Destinations.</em><br />
+                    We Create Opportunities.
+                  </>
+                )}
+              </h1>
+              <p className="about-hero-lead">
+                {site_info.introduction || "A considered land development enterprise engineering institutional manufacturing estates, demarcated industrial plots, and planned communities."}
+              </p>
               <div className="about-badge-strip">
                 <span className="about-pill">
                   <span className="pill-dot" /> Institutional Clearances
@@ -115,33 +110,42 @@ export default async function AboutPage() {
               </div>
             </div>
 
-            <div className="about-narrative-right">
-              {paragraphs.map((p, idx) => (
-                <p key={idx} className={idx === 0 ? "narrative-lead" : "narrative-p"}>
-                  {p}
-                </p>
-              ))}
-            </div>
+            {media.overviewImage?.src && (
+              <div className="about-hero-media image-frame">
+                <Image
+                  src={media.overviewImage.src}
+                  alt={media.overviewImage.alt || "MAAS Industrial Land Development"}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 48vw"
+                />
+                <span className="image-caption">
+                  {media.overviewImage.caption || "MAAS Industrial Ventures · Developing Land. Building Opportunities."}
+                </span>
+                <span className="image-stamp">
+                  DEVELOPING<br />DESTINATIONS
+                </span>
+              </div>
+            )}
           </div>
+        </section>
 
-          {/* Overview Hero Image Feature */}
-          {media.overviewImage?.src && (
-            <div className="about-image-feature image-frame">
-              <Image
-                src={media.overviewImage.src}
-                alt={media.overviewImage.alt || "MAAS Industrial Land Development"}
-                fill
-                priority
-                sizes="(max-width: 900px) 100vw, 92vw"
-              />
-              <span className="image-caption">
-                {media.overviewImage.caption || "MAAS Industrial Ventures · Developing Land. Building Opportunities."}
-              </span>
-              <span className="image-stamp">
-                DEVELOPING<br />DESTINATIONS
-              </span>
-            </div>
-          )}
+        {/* Airy Progressive-Disclosure Narrative Band */}
+        <section className="about-narrative-section page-wrap">
+          <div className="about-narrative-band">
+            <h2 className="about-subheading">
+              Engineering Land Into Purposeful Destinations.
+            </h2>
+            <ExpandableProse
+              paragraphs={paragraphs}
+              initialCount={1}
+              expandLabel="Read full company story"
+              collapseLabel="Show less"
+              leadClassName="narrative-lead"
+              bodyClassName="narrative-p"
+              className="about-narrative-prose"
+            />
+          </div>
         </section>
 
         {/* 4 Development Verticals Section */}
@@ -195,54 +199,7 @@ export default async function AboutPage() {
             <div className="section-label">
               <span>03</span> / Purpose &amp; Guiding Principles
             </div>
-
-            <div className="vision-mission-row">
-              {/* Vision Card */}
-              <div className="purpose-card vm-vision">
-                <div className="purpose-badge-row">
-                  <span className="purpose-icon" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <circle cx="12" cy="12" r="10" />
-                      <line x1="2" y1="12" x2="22" y2="12" />
-                      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                    </svg>
-                  </span>
-                  <span className="purpose-label">Our Vision</span>
-                </div>
-                <p className="purpose-text">{visionMission.vision}</p>
-              </div>
-
-              {/* Mission Card */}
-              <div className="purpose-card vm-mission">
-                <div className="purpose-badge-row">
-                  <span className="purpose-icon" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                    </svg>
-                  </span>
-                  <span className="purpose-label">Our Mission</span>
-                </div>
-                <p className="purpose-text">{visionMission.mission}</p>
-              </div>
-            </div>
-
-            {/* Architectural Philosophy Feature Banner */}
-            <div className="philosophy-showcase">
-              <span className="philosophy-quote-mark" aria-hidden="true">“</span>
-              <div className="philosophy-content">
-                <span className="philosophy-eyebrow">Development Philosophy</span>
-                <blockquote className="philosophy-quote">
-                  {visionMission.philosophyTitle || "We don't just sell land. We develop the places where the future takes shape."}
-                </blockquote>
-                {visionMission.philosophyText && (
-                  <p className="philosophy-body">{visionMission.philosophyText}</p>
-                )}
-                <div className="philosophy-signature">
-                  <strong>MAAS Industrial Ventures Pvt. Limited</strong>
-                  <span>Board of Development &amp; Planning</span>
-                </div>
-              </div>
-            </div>
+            <PurposeShowcase visionMission={visionMission} />
           </section>
         )}
 
@@ -260,97 +217,7 @@ export default async function AboutPage() {
               )}
             </div>
 
-            <CardSlider
-              ariaLabel="Leadership and Advisory Team"
-              desktopCols={3}
-              tabletCols={2}
-              mobileCols={1}
-              gap={22}
-              className="team-slider"
-            >
-              {team.map((member, idx) => {
-                const initials =
-                  (member.name || "M")
-                    .split(/\s+/)
-                    .filter(Boolean)
-                    .slice(0, 2)
-                    .map((w) => w[0]?.toUpperCase() || "")
-                    .join("") || "MV";
-                const socialLinksList = resolveSocialLinks(member);
-                const hasContactRow = Boolean(member.email || member.phone);
-                const hasSocialRow = socialLinksList.length > 0;
-
-                return (
-                  <article key={member.id || idx} className="team-card">
-                    <div className="team-photo-frame">
-                      {member.photo ? (
-                        <Image
-                          src={member.photo}
-                          alt={member.name || "Team Member"}
-                          fill
-                          sizes="(max-width: 768px) 92vw, (max-width: 1100px) 46vw, 390px"
-                          style={{ objectFit: "cover", objectPosition: "center top" }}
-                          unoptimized={member.photo.endsWith(".svg") || member.photo.startsWith("data:")}
-                        />
-                      ) : (
-                        <div className="team-monogram-fallback" aria-hidden="true">
-                          <span className="team-monogram-initials">{initials}</span>
-                          <span className="team-monogram-label">MAAS Leadership</span>
-                        </div>
-                      )}
-                      {member.department && (
-                        <span className="team-dept-badge">{member.department}</span>
-                      )}
-                    </div>
-
-                    <div className="team-card-body">
-                      <h3 className="team-member-name">{member.name}</h3>
-                      <p className="team-member-role">{member.role}</p>
-                      {member.bio && <p className="team-member-bio">{member.bio}</p>}
-
-                      {(hasContactRow || hasSocialRow) && (
-                        <div className="team-card-footer">
-                          {hasContactRow && (
-                            <div className="team-contact-row">
-                              {member.email && (
-                                <a href={`mailto:${member.email.trim()}`} className="team-contact-link">
-                                  <ContactMailIcon />
-                                  <span>{member.email.trim()}</span>
-                                </a>
-                              )}
-                              {member.phone && (
-                                <a href={`tel:${member.phone.trim()}`} className="team-contact-link">
-                                  <ContactPhoneIcon />
-                                  <span>{member.phone.trim()}</span>
-                                </a>
-                              )}
-                            </div>
-                          )}
-
-                          {hasSocialRow && (
-                            <div className="team-social-row" aria-label={`${member.name} social profiles`}>
-                              {socialLinksList.map((social) => (
-                                <a
-                                  key={social.key}
-                                  href={social.url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="team-social-icon-link"
-                                  aria-label={social.label}
-                                  title={social.label}
-                                >
-                                  <SocialGlyph channel={social.key} />
-                                </a>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </article>
-                );
-              })}
-            </CardSlider>
+            <TeamMembersSlider team={team} />
           </section>
         )}
 
@@ -360,7 +227,14 @@ export default async function AboutPage() {
             <span>{showTeam ? "05" : "04"}</span> / Execution Benchmarks
           </div>
           <h2 className="about-subheading">Built to Institutional Specifications</h2>
-          <div className="standards-grid">
+          <CardSlider
+            ariaLabel="Execution Benchmarks"
+            desktopCols={4}
+            tabletCols={2}
+            mobileCols={1}
+            gap={18}
+            className="standards-slider"
+          >
             <div className="standard-item">
               <span className="standard-num">01</span>
               <h4>Engineered Concrete Roads</h4>
@@ -381,7 +255,7 @@ export default async function AboutPage() {
               <h4>State Policy &amp; Subsidy Assistance</h4>
               <p>Facilitation of Uttar Pradesh MSME Promotion Policy 2022 benefits, capital investment subsidies, and stamp duty exemptions.</p>
             </div>
-          </div>
+          </CardSlider>
         </section>
 
         {/* Direct CTA Banner */}

@@ -155,10 +155,6 @@ export function MasterPlanViewer({
             {activePlan.subtitle && (
               <p className="plan-active-subtitle">{activePlan.subtitle}</p>
             )}
-            <p className="plan-active-desc">
-              {activePlan.description ||
-                "Official zoning division blueprint showing engineered internal road circulation, dedicated utility corridors, clear perimeter green buffers, and modular plot footprints."}
-            </p>
 
             {/* Technical Zoning Metrics */}
             <div className="blueprint-specs-grid">
@@ -169,6 +165,14 @@ export function MasterPlanViewer({
                 </div>
               ))}
             </div>
+
+            <details className="plan-notes-disclosure">
+              <summary className="plan-notes-summary">Plan notes &amp; zoning details</summary>
+              <p className="plan-active-desc" style={{ marginTop: "8px", marginBottom: 0 }}>
+                {activePlan.description ||
+                  "Official zoning division blueprint showing engineered internal road circulation, dedicated utility corridors, clear perimeter green buffers, and modular plot footprints."}
+              </p>
+            </details>
 
             {/* Action Bar */}
             <div className="masterplan-actions-bar">
@@ -211,20 +215,27 @@ export function MasterPlanViewer({
             ✕
           </button>
 
-          <figure onClick={(e) => e.stopPropagation()} style={{ height: "85vh", width: "min(1280px, 92vw)" }}>
-            <Image
-              src={activePlan.src}
-              alt={activePlan.alt || activePlan.title}
-              fill
-              loading="lazy"
-              sizes="95vw"
-              style={{ objectFit: "contain" }}
-            />
-            <figcaption>
-              <span className="plan-tag" style={{ position: "static", marginRight: "12px", display: "inline-block" }}>
+          <figure
+            className="masterplan-lightbox-figure"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="masterplan-lightbox-stage">
+              <Image
+                src={activePlan.src}
+                alt={activePlan.alt || activePlan.title}
+                fill
+                loading="lazy"
+                sizes="95vw"
+                style={{ objectFit: "contain" }}
+              />
+            </div>
+            <figcaption className="masterplan-lightbox-caption">
+              <span className="plan-tag" style={{ position: "static", display: "inline-block" }}>
                 {activePlan.tag || "VERIFIED MASTER LAYOUT"}
               </span>
-              <strong>{activePlan.title}</strong> — {activePlan.subtitle || "MAAS Industrial Ventures"}
+              <span>
+                <strong>{activePlan.title}</strong> — {activePlan.subtitle || "MAAS Industrial Ventures"}
+              </span>
             </figcaption>
           </figure>
         </div>

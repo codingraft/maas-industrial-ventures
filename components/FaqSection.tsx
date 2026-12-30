@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FaqItem } from "@/lib/types";
 import { Arrow } from "@/components/ui/Arrow";
 
@@ -23,8 +23,14 @@ export function FaqSection({
   phone,
   whatsapp,
 }: FaqSectionProps) {
-  // Keep first item open by default for immediate preview
+  // Keep first item open on desktop, collapse cleanly on compact mobile for fast scanning
   const [openId, setOpenId] = useState<string | null>(faqs[0]?.id || "faq-1");
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth <= 640) {
+      setOpenId(null);
+    }
+  }, []);
 
   function toggleFaq(id: string) {
     setOpenId((prev) => (prev === id ? null : id));

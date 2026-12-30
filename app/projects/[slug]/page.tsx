@@ -8,6 +8,8 @@ import { FloatingContact } from "@/components/FloatingContact";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { ProjectPhotoGrid } from "@/components/ProjectPhotoGrid";
 import { ProjectQuickBooking } from "@/components/ProjectQuickBooking";
+import { ProjectDossierTabs } from "@/components/ProjectDossierTabs";
+import { CardSlider } from "@/components/ui/CardSlider";
 import styles from "./project.module.css";
 import { Arrow } from "@/components/ui/Arrow";
 import { getAllSettings, getProjects, getProjectBySlug } from "@/lib/db";
@@ -188,93 +190,14 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
           <div className="project-body-grid">
             {/* Main Asset Column */}
             <div className="project-dossier-main">
-              {/* 01: Master Overview & Vision */}
-              {project.fullDescription && (
-                <article className="dossier-card" id="overview">
-                  <div className="dossier-card-head">
-                    <span className="dossier-kicker">01 / Master Overview</span>
-                    <h2 className="dossier-title">Project Overview</h2>
-                  </div>
-
-                  <div className="dossier-body">
-                    <div className="dossier-narrative">
-                      {project.fullDescription.split("\n\n").map((para, pIdx) => (
-                        <p key={pIdx}>{para}</p>
-                      ))}
-                    </div>
-                  </div>
-                </article>
-              )}
-
-              {/* 02: Delivered Infrastructure Features (100% Dynamic) */}
-              {hasFeatures && (
-                <article className="dossier-card" id="features">
-                  <div className="dossier-card-head">
-                    <span className="dossier-kicker">02 / Engineered Utilities</span>
-                    <h2 className="dossier-title">Site Infrastructure</h2>
-                  </div>
-
-                  <div className="features-compact-grid">
-                    {project.features.map((feat, fIdx) => (
-                      <div key={fIdx} className="feature-tile">
-                        <span className="feature-check-icon" aria-hidden="true">
-                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="20 6 9 17 4 12" />
-                          </svg>
-                        </span>
-                        <span className="feature-tile-text">{feat}</span>
-                      </div>
-                    ))}
-                  </div>
-                </article>
-              )}
-
-              {/* 03: Multi-Modal Transit Connectivity (100% Dynamic) */}
-              {hasConnectivity && (
-                <article className="dossier-card" id="connectivity">
-                  <div className="dossier-card-head">
-                    <span className="dossier-kicker">03 / Logistics &amp; Corridors</span>
-                    <h2 className="dossier-title">Strategic Connectivity</h2>
-                  </div>
-
-                  <div className="connectivity-compact-list">
-                    {project.connectivity.map((conn, cIdx) => (
-                      <div key={cIdx} className="connectivity-row">
-                        <span className="connectivity-index">0{cIdx + 1}</span>
-                        <div className="connectivity-content">
-                          <strong>{conn}</strong>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </article>
-              )}
-
-              {/* 04: Statutory Policy & Subsidies Dossier (100% Dynamic) */}
-              {hasSubsidies && (
-                <article className="dossier-card dossier-subsidies-card" id="subsidies">
-                  <div className="subsidies-head-row">
-                    <div className="subsidies-badge-icon" aria-hidden="true">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
-                        <path d="m9 12 2 2 4-4" />
-                      </svg>
-                    </div>
-                    <div>
-                      <span className="dossier-kicker">04 / Statutory Incentives</span>
-                      <h2 className="dossier-title">Policy &amp; Subsidies</h2>
-                    </div>
-                  </div>
-
-                  <p className="subsidies-desc-text">{project.subsidiesInfo}</p>
-
-                  <div className="subsidies-action-row">
-                    <a href="#detailed-enquiry" className="button button-gold">
-                      Ask About Subsidy Eligibility <Arrow diagonal />
-                    </a>
-                  </div>
-                </article>
-              )}
+              {/* 01–04: Tabbed Dossier Panel (keeps all sections & SEO text in DOM) */}
+              <ProjectDossierTabs
+                title={project.title}
+                fullDescription={project.fullDescription}
+                features={project.features}
+                connectivity={project.connectivity}
+                subsidiesInfo={project.subsidiesInfo}
+              />
 
               {/* 05: Visual Site Progress Records (100% Dynamic) */}
               {hasGallery && (
@@ -324,7 +247,14 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
               </div>
               <h2 className="other-projects-heading">Other Active MAAS Developments</h2>
             </div>
-            <div className="other-projects-grid">
+            <CardSlider
+              ariaLabel="Other Active Developments"
+              desktopCols={2}
+              tabletCols={2}
+              mobileCols={1}
+              gap={20}
+              className="other-projects-slider"
+            >
               {otherProjects.map((op, opIdx) => (
                 <article key={op.id || opIdx} className="other-proj-card">
                   <Link href={`/projects/${op.slug}`} className="other-proj-media">
@@ -350,7 +280,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                   </div>
                 </article>
               ))}
-            </div>
+            </CardSlider>
           </section>
         )}
 

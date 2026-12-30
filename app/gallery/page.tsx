@@ -58,7 +58,7 @@ export default async function GalleryPage() {
           <ProjectGallery
             images={media.gallery}
             categories={media.galleryCategories}
-            pageSize={9}
+            pageSize={6}
           />
         </section>
 

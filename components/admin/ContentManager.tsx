@@ -15,12 +15,14 @@ import {
   DevelopmentVertical,
   VisionMissionPhilosophy,
   TeamMember,
+  TeamPhotoPosition,
   defaultContent,
   defaultMedia,
   defaultVerticals,
   defaultVisionMission,
   defaultTeam,
 } from "@/lib/types";
+import { getTeamPhotoStyle } from "@/components/TeamMembersSlider";
 import { ToastContainer, ConfirmModal, ToastMessage } from "@/components/admin/AdminDialogs";
 import { MediaPickerModal } from "@/components/admin/MediaPickerModal";
 import { uploadImage } from "@/lib/imageOptimizer";
@@ -137,6 +139,7 @@ export function ContentManager({ settings, onUpdate, onDirtyChange }: ContentMan
   const [previewSlideIdx, setPreviewSlideIdx] = useState(0);
   const [heroPicker, setHeroPicker] = useState<{ open: boolean; slideIndex?: number }>({ open: false });
   const [uploadingSlideIdx, setUploadingSlideIdx] = useState<number | "new" | null>(null);
+  const [collapsedSlideIds, setCollapsedSlideIds] = useState<Record<string, boolean>>({});
 
   // 4 Bottom highlights
   const [bottomHighlights, setBottomHighlights] = useState<string[]>(
@@ -179,6 +182,7 @@ export function ContentManager({ settings, onUpdate, onDirtyChange }: ContentMan
   );
   const [teamPicker, setTeamPicker] = useState<{ open: boolean; memberIndex?: number }>({ open: false });
   const [uploadingTeamIdx, setUploadingTeamIdx] = useState<number | null>(null);
+  const [collapsedTeamIds, setCollapsedTeamIds] = useState<Record<string, boolean>>({});
 
   // Content strip local state
   const [facts, setFacts] = useState<FactItem[]>(
@@ -934,7 +938,20 @@ export function ContentManager({ settings, onUpdate, onDirtyChange }: ContentMan
                           </button>
                         )}
                       </div>
-                      <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
+                        {heroSlides.length >= 2 && (
+                          <button
+                            type="button"
+                            className="btn-secondary"
+                            style={{ padding: "4px 9px", fontSize: "11.5px" }}
+                            onClick={() => {
+                              const key = slide.id || `slide-${idx}`;
+                              setCollapsedSlideIds((prev) => ({ ...prev, [key]: !prev[key] }));
+                            }}
+                          >
+                            {collapsedSlideIds[slide.id || `slide-${idx}`] ? "Expand" : "Collapse"}
+                          </button>
+                        )}
                         <button
                           type="button"
                           className="btn-secondary"
@@ -968,6 +985,7 @@ export function ContentManager({ settings, onUpdate, onDirtyChange }: ContentMan
                       </div>
                     </div>
 
+                    {!collapsedSlideIds[slide.id || `slide-${idx}`] && (
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: "18px", alignItems: "start" }}>
                       <div>
                         <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 9", borderRadius: "8px", overflow: "hidden", border: "1px solid var(--admin-border-subtle)", background: "#0c121e" }}>
@@ -981,6 +999,9 @@ export function ContentManager({ settings, onUpdate, onDirtyChange }: ContentMan
                             />
                           )}
                         </div>
+                        <p style={{ fontSize: "11px", color: "var(--admin-text-dim)", margin: "6px 0 0" }}>
+                          Recommended: 16:9 landscape (e.g. 1920×1080px).
+                        </p>
                         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", marginTop: "10px" }}>
                           <button
                             type="button"
@@ -1094,6 +1115,7 @@ export function ContentManager({ settings, onUpdate, onDirtyChange }: ContentMan
                         </div>
                       </div>
                     </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -1827,7 +1849,20 @@ export function ContentManager({ settings, onUpdate, onDirtyChange }: ContentMan
                             </strong>
                           </div>
 
-                          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
+                            {team.length >= 2 && (
+                              <button
+                                type="button"
+                                className="btn-secondary"
+                                style={{ padding: "4px 9px", fontSize: "11.5px" }}
+                                onClick={() => {
+                                  const key = member.id || `member-${idx}`;
+                                  setCollapsedTeamIds((prev) => ({ ...prev, [key]: !prev[key] }));
+                                }}
+                              >
+                                {collapsedTeamIds[member.id || `member-${idx}`] ? "Expand" : "Collapse"}
+                              </button>
+                            )}
                             <button
                               type="button"
                               className="btn-secondary"
@@ -1857,18 +1892,19 @@ export function ContentManager({ settings, onUpdate, onDirtyChange }: ContentMan
                           </div>
                         </div>
 
+                        {!collapsedTeamIds[member.id || `member-${idx}`] && (
                         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "18px", alignItems: "start" }}>
                           <div>
                             <div
                               style={{
                                 position: "relative",
                                 width: "100%",
-                                maxWidth: "220px",
-                                aspectRatio: "4 / 4.2",
+                                maxWidth: "240px",
+                                aspectRatio: "4 / 3",
                                 borderRadius: "8px",
                                 overflow: "hidden",
                                 border: "1px solid var(--admin-border-subtle)",
-                                background: "linear-gradient(145deg, #16221e 0%, #0b110f 100%)",
+                                background: "linear-gradient(160deg, var(--surface-subtle) 0%, #e5e2d8 100%)",
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "center",
@@ -1879,18 +1915,42 @@ export function ContentManager({ settings, onUpdate, onDirtyChange }: ContentMan
                                   src={member.photo}
                                   alt={member.name || "Team Member"}
                                   fill
-                                  style={{ objectFit: "cover", objectPosition: "center top" }}
+                                  style={getTeamPhotoStyle(member.photoPosition)}
                                   unoptimized={member.photo.endsWith(".svg") || member.photo.startsWith("data:")}
                                 />
                               ) : (
-                                <div style={{ textAlign: "center", color: "#d4af37" }}>
+                                <div style={{ textAlign: "center", color: "var(--gold-dark)" }}>
                                   <div style={{ fontSize: "28px", fontWeight: 700, fontFamily: "serif", letterSpacing: "0.06em" }}>{initials}</div>
-                                  <div style={{ fontSize: "10px", textTransform: "uppercase", letterSpacing: "0.14em", color: "rgba(255,255,255,0.65)", marginTop: "4px" }}>Monogram Mode</div>
+                                  <div style={{ fontSize: "10px", textTransform: "uppercase", letterSpacing: "0.14em", color: "var(--muted)", marginTop: "4px" }}>Monogram Mode</div>
                                 </div>
                               )}
                             </div>
 
-                            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "10px", maxWidth: "220px" }}>
+                            <div style={{ maxWidth: "240px", marginTop: "8px" }}>
+                              <label style={{ fontSize: "11.5px", fontWeight: 600, color: "var(--admin-text-main)", marginBottom: "4px", display: "block" }}>
+                                Photo Framing
+                              </label>
+                              <select
+                                className="admin-select"
+                                style={{ width: "100%" }}
+                                value={member.photoPosition || "upper"}
+                                onChange={(e) => {
+                                  const next = [...team];
+                                  next[idx] = { ...next[idx], photoPosition: e.target.value as TeamPhotoPosition };
+                                  setTeam(next);
+                                }}
+                              >
+                                <option value="upper">Upper Face (Recommended)</option>
+                                <option value="top">Top Edge</option>
+                                <option value="center">Center Crop</option>
+                                <option value="contain">Fit Whole Photo (No Crop)</option>
+                              </select>
+                              <p style={{ fontSize: "11px", color: "var(--admin-text-dim)", margin: "4px 0 0" }}>
+                                Best: 4:3 upper-body headshot.
+                              </p>
+                            </div>
+
+                            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "10px", maxWidth: "240px" }}>
                               <button
                                 type="button"
                                 className="btn-secondary"
@@ -2121,6 +2181,7 @@ export function ContentManager({ settings, onUpdate, onDirtyChange }: ContentMan
                             </div>
                           </div>
                         </div>
+                        )}
                       </div>
                     );
                   })}

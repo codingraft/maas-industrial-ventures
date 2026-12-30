@@ -243,6 +243,39 @@ body:has(.sidebar-is-collapsed) .admin-sticky-save-bar {
   font-size: 11.5px;
   font-weight: 700;
 }
+@media (max-width: 1120px) and (min-width: 641px) {
+  .admin-app-layout .admin-segmented-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .admin-app-layout .admin-segmented-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .admin-app-layout .admin-tab-pill {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 1100px) {
+  .admin-table-wrapper.desktop-only {
+    display: none !important;
+  }
+  .mobile-cards-list.mobile-only {
+    display: flex !important;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+}
+.studio-card,
+.serp-card,
+.admin-dark-preview,
+.mobile-lead-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 @media (max-width: 900px) {
   .admin-content-toolbar {
     top: 52px;
@@ -251,7 +284,10 @@ body:has(.sidebar-is-collapsed) .admin-sticky-save-bar {
     padding: 12px 14px !important;
   }
   .admin-main-content {
-    padding-bottom: 96px !important;
+    padding-bottom: 108px !important;
+  }
+  body:has(.mobile-studio-actions) .admin-sticky-save-bar {
+    display: none !important;
   }
   .admin-sticky-save-bar,
   .sidebar-is-collapsed .admin-sticky-save-bar,
@@ -260,6 +296,11 @@ body:has(.sidebar-is-collapsed) .admin-sticky-save-bar {
     right: 14px;
     bottom: 12px;
     padding: 10px 14px;
+  }
+}
+@media (max-width: 768px) {
+  .admin-app-layout :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+    font-size: 16px !important;
   }
 }
 @media (max-width: 640px) {
