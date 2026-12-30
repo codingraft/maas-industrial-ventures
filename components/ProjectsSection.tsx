@@ -42,168 +42,89 @@ export function ProjectsSection({
           <span>02</span> / Projects Portfolio
         </div>
 
-        <div className="projects-head">
-          <div className="projects-head-copy">
+        <div className="editorial-section-head">
+          <div>
             <p className="eyebrow">{eyebrow}</p>
             <h2 className="section-title">{headline}</h2>
-            <p className="projects-head-lead">{description}</p>
+            {description && <p className="editorial-head-lead">{description}</p>}
           </div>
-
-          <div className="projects-head-action">
-            <Link href="/projects" className="text-link projects-catalog-link">
-              View All Active Projects ({projects.length}) <Arrow diagonal />
-            </Link>
-          </div>
+          <Link href="/projects" className="editorial-view-all">
+            View All ({projects.length}) <Arrow diagonal />
+          </Link>
         </div>
 
         <CardSlider
           ariaLabel="Projects Portfolio"
-          desktopCols={1}
-          tabletCols={1}
+          desktopCols={2}
+          tabletCols={2}
           mobileCols={1}
-          gap={24}
-          controlsPosition="top"
-          tabLabels={projects.map((p) => p.title)}
-          className="projects-slider"
+          gap={32}
+          className="projects-editorial-slider"
         >
           {projects.map((project, idx) => {
-            // Create a clean, punchy 1-sentence executive summary
-            const rawDesc = project.shortDescription || project.fullDescription || "";
-            const cleanLead = rawDesc.includes(".")
-              ? rawDesc.split(". ")[0].trim() + "."
-              : rawDesc.slice(0, 140) + "...";
-
-            // Clean, non-clipped road and corridor labels
             const roadDisplay = /rcc|concrete/i.test(project.roadWidth)
               ? "Heavy-Duty RCC"
               : project.roadWidth.split(".")[0] || "45–52 Ft. Wide";
-
-            const corridorDisplay = project.addressShort || project.location.split(",")[0] || "Delhi-NCR Corridor";
+            const corridorDisplay =
+              project.addressShort || project.location.split(",")[0] || "Delhi-NCR Corridor";
 
             return (
               <article
                 key={project.id || idx}
-                className="project-card"
+                className="proj-editorial-card"
                 id={`project-${project.slug}`}
               >
-                {/* Visual Media Column */}
-                <div className="project-card-media">
-                  <div className="project-card-image-wrap">
-                    <Image
-                      src={
-                        project.coverImage ||
-                        "https://images.unsplash.com/photo-1758304481470-e575d1d44efa?auto=format&fit=crop&w=1200&q=80"
-                      }
-                      alt={project.title}
-                      fill
-                      sizes="(max-width: 900px) 100vw, 50vw"
-                      className="project-cover-img"
-                    />
-                    <div className="project-image-gradient" />
-                    <span className="project-status-badge">
-                      <span className="pulse-dot" /> {project.status || "Active Plots Available"}
-                    </span>
-                    <span className="project-index-stamp">0{idx + 1}</span>
-                    <div className="project-media-location">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                        <circle cx="12" cy="10" r="3" />
-                      </svg>
-                      {project.location}
-                    </div>
-                  </div>
-                </div>
+                <Link href={`/projects/${project.slug}`} className="proj-editorial-media">
+                  <Image
+                    src={
+                      project.coverImage ||
+                      "/images/industrial-hero.webp"
+                    }
+                    alt={project.title}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    className="proj-editorial-img"
+                  />
+                  <span className="proj-editorial-status">
+                    {project.status || "Active"}
+                  </span>
+                </Link>
 
-                {/* Refined Institutional Information Column */}
-                <div className="project-card-info">
-                  <div className="project-card-body-content">
-                    {/* Header Kicker & Location Tag */}
-                    <div className="project-kicker-row">
-                      <span className="project-kicker">
-                        <span className="kicker-index">0{idx + 1}</span>
-                        <span className="kicker-divider">/</span>
-                        {project.tagline || "Planned Industrial Park"}
-                      </span>
-                      <span className="project-location-tag">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                          <circle cx="12" cy="10" r="3" />
-                        </svg>
-                        {corridorDisplay}
-                      </span>
-                    </div>
+                <div className="proj-editorial-body">
+                  <h3 className="proj-editorial-title">
+                    <Link href={`/projects/${project.slug}`}>{project.title}</Link>
+                  </h3>
 
-                    <h3 className="project-title">
-                      <Link href={`/projects/${project.slug}`}>
-                        {project.title}
-                      </Link>
-                    </h3>
+                  <p className="proj-editorial-location">
+                    {project.location || corridorDisplay}
+                  </p>
 
-                    <p className="project-description">
-                      {cleanLead}
-                    </p>
+                  <p className="proj-editorial-primary-spec">{project.plotSizes}</p>
 
-                    {/* Architectural 3-Tile Specification Strip */}
-                    <div className="project-specs-strip">
-                      <div className="spec-cell">
-                        <span className="spec-lbl">Plot Sizing</span>
-                        <span className="spec-val">{project.plotSizes}</span>
-                      </div>
-                      <div className="spec-cell">
-                        <span className="spec-lbl">Road Network</span>
-                        <span className="spec-val">{roadDisplay}</span>
-                      </div>
-                      <div className="spec-cell">
-                        <span className="spec-lbl">Corridor Access</span>
-                        <span className="spec-val">{corridorDisplay}</span>
-                      </div>
-                    </div>
-
-                    {/* Clean Architectural Feature Highlights */}
-                    {project.features && project.features.length > 0 && (
-                      <ul className="project-checklist" aria-label="Key Highlights">
-                        {project.features.slice(0, 3).map((feat, fIdx) => (
-                          <li key={fIdx} className="project-checklist-item">
-                            <span className="check-icon" aria-hidden="true">
-                              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
-                                <polyline points="20 6 9 17 4 12" />
-                              </svg>
-                            </span>
-                            <span className="check-text">{feat}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-
-                    {/* Compact Institutional Subsidies Callout */}
+                  <div className="proj-editorial-meta">
+                    <span>{roadDisplay}</span>
+                    <span className="meta-sep" aria-hidden="true">·</span>
+                    <span>{corridorDisplay}</span>
                     {project.subsidiesInfo && (
-                      <div className="project-incentives-bar">
-                        <span className="incentive-badge">
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: "-1px", marginRight: "4px" }}>
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
-                            <path d="m9 12 2 2 4-4" />
-                          </svg>
-                          UP MSME 2022
-                        </span>
-                        <span className="incentive-text">Eligible for capital investment subsidies &amp; stamp duty exemptions</span>
-                      </div>
+                      <>
+                        <span className="meta-sep" aria-hidden="true">·</span>
+                        <span>UP MSME 2022</span>
+                      </>
                     )}
                   </div>
 
-                  {/* Sleek Balanced Actions */}
-                  <div className="project-card-actions">
-                    <Link href={`/projects/${project.slug}`} className="button button-gold">
-                      Explore Project Details <Arrow diagonal />
+                  <div className="proj-editorial-actions">
+                    <Link href={`/projects/${project.slug}`} className="editorial-inline-link">
+                      Explore Project <Arrow diagonal />
                     </Link>
-
                     <button
                       type="button"
-                      className="button button-outline-dark"
+                      className="editorial-inline-link is-muted"
                       onClick={() => handleEnquireClick(project.title)}
                       data-enquiry-trigger
                       data-enquiry-project={project.title}
                     >
-                      Schedule Site Visit <Arrow />
+                      Schedule Visit <Arrow />
                     </button>
                   </div>
                 </div>

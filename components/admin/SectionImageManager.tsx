@@ -449,7 +449,7 @@ export function SectionImageManager({ initialMedia, onUpdate }: SectionImageMana
                   borderRadius: "8px",
                   overflow: "hidden",
                   border: "1px solid var(--admin-border-subtle)",
-                  background: "#070a12",
+                  background: "var(--obsidian)",
                 }}
               >
                 <Image
@@ -464,10 +464,10 @@ export function SectionImageManager({ initialMedia, onUpdate }: SectionImageMana
                     bottom: "8px",
                     left: "8px",
                     padding: "4px 8px",
-                    background: "rgba(0, 0, 0, 0.75)",
-                    borderRadius: "4px",
+                    background: "color-mix(in srgb, var(--obsidian) 82%, transparent)",
+                    borderRadius: "2px",
                     fontSize: "10.5px",
-                    color: "#cbd5e1",
+                    color: "var(--on-dark)",
                   }}
                 >
                   16:10 Aspect Ratio · 1920×1080 Recommended
@@ -648,8 +648,8 @@ export function SectionImageManager({ initialMedia, onUpdate }: SectionImageMana
                       position: "relative",
                       width: "100%",
                       height: "190px",
-                      background: "#070a12",
-                      borderRadius: "8px",
+                      background: "var(--obsidian)",
+                      borderRadius: "6px",
                       overflow: "hidden",
                       border: "1px solid var(--admin-border-subtle)",
                     }}
@@ -994,7 +994,7 @@ export function SectionImageManager({ initialMedia, onUpdate }: SectionImageMana
                     }}
                   >
                     <span style={{ color: "var(--admin-text-main)", fontWeight: 600 }}>{cat.label}</span>
-                    <span style={{ fontSize: "11px", color: count > 0 ? "var(--admin-gold)" : "#64748b" }}>
+                    <span style={{ fontSize: "11px", color: count > 0 ? "var(--admin-gold)" : "var(--muted)" }}>
                       ({count})
                     </span>
                     <button
@@ -1003,7 +1003,7 @@ export function SectionImageManager({ initialMedia, onUpdate }: SectionImageMana
                       style={{
                         background: "transparent",
                         border: "none",
-                        color: "#f87171",
+                        color: "var(--danger)",
                         cursor: "pointer",
                         padding: "0 2px",
                         fontSize: "13px",
@@ -1393,9 +1393,9 @@ export function SectionImageManager({ initialMedia, onUpdate }: SectionImageMana
             {/* Dark SVG */}
             <div
               style={{
-                background: "#ffffff",
-                border: "1px solid " + (media.logo === "/images/maas-logo-dark.svg" ? "var(--admin-gold)" : "#cbd5e1"),
-                borderRadius: "8px",
+                background: "var(--white)",
+                border: "1px solid " + (media.logo === "/images/maas-logo-dark.svg" ? "var(--gold-dark)" : "var(--line)"),
+                borderRadius: "6px",
                 padding: "20px",
                 textAlign: "center",
                 position: "relative",
@@ -1409,16 +1409,16 @@ export function SectionImageManager({ initialMedia, onUpdate }: SectionImageMana
                     right: "8px",
                     fontSize: "10px",
                     fontWeight: 700,
-                    color: "#000",
+                    color: "var(--obsidian)",
                     padding: "2px 6px",
-                    background: "rgba(212, 175, 55, 0.4)",
-                    borderRadius: "4px",
+                    background: "var(--gold-light)",
+                    borderRadius: "2px",
                   }}
                 >
                   ACTIVE
                 </span>
               )}
-              <span style={{ fontSize: "11px", color: "#475569", display: "block", marginBottom: "12px", textTransform: "uppercase" }}>
+              <span style={{ fontSize: "11px", color: "var(--muted)", display: "block", marginBottom: "12px", textTransform: "uppercase" }}>
                 Dark Transparent SVG (Light BG)
               </span>
               <div style={{ height: "50px", display: "flex", alignItems: "center", justifyContent: "center" }}>

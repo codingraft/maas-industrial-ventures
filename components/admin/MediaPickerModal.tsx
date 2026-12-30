@@ -346,7 +346,7 @@ export function MediaPickerModal({
                 />
               </div>
               {directUrlInput && (
-                <div style={{ position: "relative", width: "100%", height: "200px", borderRadius: "8px", overflow: "hidden", background: "#0b110f" }}>
+                <div style={{ position: "relative", width: "100%", height: "200px", borderRadius: "4px", overflow: "hidden", background: "var(--obsidian)" }}>
                   <Image src={directUrlInput} alt="Preview" fill style={{ objectFit: "contain" }} unoptimized />
                 </div>
               )}

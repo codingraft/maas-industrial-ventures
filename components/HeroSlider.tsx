@@ -89,161 +89,159 @@ export function HeroSlider({
 
   return (
     <section
-      className="hero hero-slider"
+      className="hero hero-slider hero-editorial-shell"
       aria-label="MAAS Industrial Ventures Hero Banner"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onFocusCapture={() => setIsPaused(true)}
       onBlurCapture={() => setIsPaused(false)}
     >
-      {/* Background Slides (Cross-fade) */}
-      {slides.map((slide, idx) => (
-        <div
-          key={slide.id || idx}
-          className={`hero-slide-layer ${idx === currentIndex ? "is-active" : ""}`}
-          aria-hidden={idx !== currentIndex}
-        >
-          <Image
-            className="hero-image"
-            src={slide.src === seededPhoto ? "/images/industrial-hero.webp" : slide.src}
-            alt={slide.alt || "Industrial infrastructure"}
-            fill
-            priority={idx === 0}
-            sizes="100vw"
-          />
-        </div>
-      ))}
+      {/* Full-Bleed Architectural Photo Stage */}
+      <div className="hero-editorial-stage">
+        {slides.map((slide, idx) => (
+          <div
+            key={slide.id || idx}
+            className={`hero-slide-layer ${idx === currentIndex ? "is-active" : ""}`}
+            aria-hidden={idx !== currentIndex}
+          >
+            <Image
+              className="hero-image hero-editorial-image"
+              src={slide.src === seededPhoto ? "/images/industrial-hero.webp" : slide.src}
+              alt={slide.alt || "Industrial infrastructure"}
+              fill
+              priority={idx === 0}
+              sizes="100vw"
+            />
+          </div>
+        ))}
 
-      {/* Cinematic Architectural Scrim */}
-      <div className="hero-shade" />
+        {/* Soft Directional Scrim — keeps upper & right photography bright */}
+        <div className="hero-editorial-scrim" aria-hidden="true" />
 
-      {/* Hero Content Area */}
-      <div className="hero-main">
-        <div className="page-wrap hero-main-wrap">
-          <div className="hero-copy-column">
-            <div className="hero-eyebrow-badge">
-              <span className="eyebrow-dot" />
-              <span className="eyebrow-text">{displayEyebrow}</span>
-            </div>
-
-            <h1 id="hero-title" key={`title-${currentIndex}`} className="hero-slider-heading">
-              {firstSentence} {rest.length > 0 && <span className="hero-gold-accent">{rest.join(" ")}</span>}
-            </h1>
-
-            <p key={`subtitle-${currentIndex}`} className="hero-subheadline">
-              {displaySubtitle}
-            </p>
-
-            {displayDesc && (
-              <p key={`desc-${currentIndex}`} className="hero-desc-narrative">
-                {displayDesc}
+        {/* Minimal Lower-Left Editorial Lockup + Bottom-Right Controls */}
+        <div className="hero-editorial-content">
+          <div className="hero-editorial-grid">
+            <div className="hero-editorial-copy">
+              <p className="hero-editorial-eyebrow">
+                <span className="hero-eyebrow-rule" aria-hidden="true" />
+                <span>{displayEyebrow}</span>
               </p>
-            )}
 
-            <div className="hero-actions">
-              <a className="button button-gold hero-cta-primary" href="#projects">
-                {primaryBtnText} <Arrow diagonal />
-              </a>
-              <button
-                type="button"
-                className="button button-outline-light hero-cta-secondary"
-                onClick={() => {
-                  if (typeof window !== "undefined") {
-                    window.dispatchEvent(
-                      new CustomEvent("open-enquiry-modal", {
-                        detail: {
-                          title: "Priority Project Allocation Consultation",
-                          requirement: "Industrial Land",
-                        },
-                      })
-                    );
-                  }
+              <h1 id="hero-title" key={`title-${currentIndex}`} className="hero-editorial-title">
+                {firstSentence}{" "}
+                {rest.length > 0 && <span className="hero-gold-accent">{rest.join(" ")}</span>}
+              </h1>
+
+              {displaySubtitle && (
+                <p key={`subtitle-${currentIndex}`} className="hero-editorial-sub">
+                  {displaySubtitle}
+                </p>
+              )}
+
+              <div className="hero-editorial-actions">
+                <a className="button button-gold hero-cta-primary" href="#projects">
+                  {primaryBtnText} <Arrow diagonal />
+                </a>
+                <button
+                  type="button"
+                  className="button button-outline-light hero-cta-secondary"
+                  onClick={() => {
+                    if (typeof window !== "undefined") {
+                      window.dispatchEvent(
+                        new CustomEvent("open-enquiry-modal", {
+                          detail: {
+                            title: "Priority Project Allocation Consultation",
+                            requirement: "Industrial Land",
+                          },
+                        })
+                      );
+                    }
+                  }}
+                  data-enquiry-trigger
+                  data-enquiry-title="Priority Project Allocation Consultation"
+                >
+                  {secondaryBtnText}
+                </button>
+              </div>
+            </div>
+
+            {total > 1 && (
+              <div
+                className="hero-editorial-controls"
+                role="group"
+                aria-label="Slide selection"
+                onKeyDown={(event) => {
+                  if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+                  event.preventDefault();
+                  if (event.key === "ArrowRight") nextSlide();
+                  else prevSlide();
                 }}
-                data-enquiry-trigger
-                data-enquiry-title="Priority Project Allocation Consultation"
               >
-                {secondaryBtnText} <Arrow />
-              </button>
-            </div>
-
-            {/* 4 Highlights Strip */}
-            {bottomHighlights && bottomHighlights.length > 0 && (
-              <div className="hero-highlights-strip" aria-label="Development Verticals">
-                {bottomHighlights.map((hl, idx) => (
-                  <span key={idx} className="hero-highlight-chip">
-                    <span className="chip-num">0{idx + 1}</span>
-                    <span className="chip-label">{hl}</span>
-                  </span>
-                ))}
+                <span className="hero-editorial-counter" aria-live="polite">
+                  0{currentIndex + 1} <span>/ 0{total}</span>
+                </span>
+                <div className="hero-editorial-dashes">
+                  {slides.map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      className={`hero-editorial-dash ${idx === currentIndex ? "is-active" : ""}`}
+                      onClick={() => setCurrentIndex(idx)}
+                      aria-pressed={idx === currentIndex}
+                      aria-label={`Slide ${idx + 1}`}
+                    />
+                  ))}
+                </div>
+                <div className="hero-editorial-arrows">
+                  <button
+                    type="button"
+                    className="hero-editorial-arrow"
+                    onClick={prevSlide}
+                    aria-label="Previous Slide"
+                  >
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    className="hero-editorial-arrow"
+                    onClick={nextSlide}
+                    aria-label="Next Slide"
+                  >
+                    ›
+                  </button>
+                </div>
               </div>
             )}
           </div>
         </div>
       </div>
 
-      {/* Hero Bottom Architectural Status Bar */}
-      <div className="hero-dock-bar">
-        <div className="hero-dock-inner">
-          <div className="hero-dock-location">
-            <span className="dock-pin-icon" aria-hidden="true">📍</span>
-            <span>{locationText}</span>
-          </div>
+      {/* Single Quiet Companion Strip Below Photo (Preserves All Slide Copy & Pillars) */}
+      {(displayDesc || (bottomHighlights && bottomHighlights.length > 0)) && (
+        <div className="hero-editorial-ribbon" aria-label="Development Overview & Verticals">
+          <div className="hero-editorial-ribbon-inner">
+            <div className="hero-ribbon-meta">
+              {locationText && <span className="hero-ribbon-location">{locationText}</span>}
+              {displayDesc && (
+                <p key={`desc-${currentIndex}`} className="hero-ribbon-desc">
+                  {displayDesc}
+                </p>
+              )}
+            </div>
 
-          {total > 1 && (
-            <div className="hero-dock-controls" role="group" aria-label="Slide selection"
-              onKeyDown={event => {
-                if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-                event.preventDefault();
-                if (event.key === "ArrowRight") nextSlide();
-                else prevSlide();
-              }}>
-              <button
-                type="button"
-                className="dock-arrow-btn"
-                onClick={prevSlide}
-                aria-label="Previous Slide"
-              >
-                ‹
-              </button>
-
-              <div className="dock-progress-dots">
-                {slides.map((_, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    className={`dock-dot ${idx === currentIndex ? "is-active" : ""}`}
-                    onClick={() => setCurrentIndex(idx)}
-                    aria-pressed={idx === currentIndex}
-                    aria-label={`Slide ${idx + 1}`}
-                  >
-                    <span className="dock-dot-fill" />
-                  </button>
+            {bottomHighlights && bottomHighlights.length > 0 && (
+              <div className="hero-ribbon-pillars">
+                {bottomHighlights.map((hl, idx) => (
+                  <div key={idx} className="hero-ribbon-pillar">
+                    <span className="hero-ribbon-num">0{idx + 1}</span>
+                    <span className="hero-ribbon-label">{hl}</span>
+                  </div>
                 ))}
               </div>
-
-              <button
-                type="button"
-                className="dock-arrow-btn"
-                onClick={nextSlide}
-                aria-label="Next Slide"
-              >
-                ›
-              </button>
-
-              <span className="dock-counter" aria-live="polite">
-                0{currentIndex + 1} <span style={{ opacity: 0.35 }}>/</span> 0{total}
-              </span>
-            </div>
-          )}
-
-          <div className="hero-dock-scroll">
-            <a href="#overview" className="dock-scroll-link">
-              <span className="dock-scroll-line" />
-              <span>Scroll to explore</span>
-            </a>
+            )}
           </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }

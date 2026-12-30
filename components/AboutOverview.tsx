@@ -62,9 +62,21 @@ export function AboutOverview({
   return (
     <section className="overview section-pad" id="overview">
       <div className="page-wrap">
-        <p className="overview-kicker">{overviewEyebrow}</p>
-        <div className="overview-split-grid">
+        <div className="overview-split-grid overview-media-first">
+          {/* Developer Visual Feature Paired Alongside Headline (Urrbo Rhythm) */}
+          {overviewImage?.src && (
+            <div className="overview-split-media image-frame">
+              <Image
+                src={overviewImage.src}
+                alt={overviewImage.alt || "MAAS Industrial Land Development"}
+                fill
+                sizes="(max-width: 1024px) 100vw, 48vw"
+              />
+            </div>
+          )}
+
           <div className="overview-split-copy">
+            <p className="overview-kicker">{overviewEyebrow}</p>
             <div className="overview-heading">
               <h2>
                 {headlineLines.map((line, index) => (
@@ -87,28 +99,14 @@ export function AboutOverview({
             />
 
             <div className="overview-cta-wrap">
-              <Link className="button button-gold" href="/projects">{overviewCtaText} <Arrow /></Link>
-              <Link className="text-link" href="/about">About MAAS <Arrow diagonal /></Link>
+              <Link className="text-link overview-quiet-link" href="/about">
+                Learn More <Arrow diagonal />
+              </Link>
+              <Link className="text-link overview-quiet-link muted-cta" href="/projects">
+                {overviewCtaText} <Arrow />
+              </Link>
             </div>
           </div>
-
-          {/* Developer Visual Feature Paired Alongside Headline */}
-          {overviewImage?.src && (
-            <div className="overview-split-media image-frame">
-              <Image
-                src={overviewImage.src}
-                alt={overviewImage.alt || "MAAS Industrial Land Development"}
-                fill
-                sizes="(max-width: 1024px) 100vw, 48vw"
-              />
-              <span className="image-caption">
-                {overviewImage.caption || "MAAS Industrial Ventures · Developing Land. Building Opportunities."}
-              </span>
-              <span className="image-stamp">
-                TRANSFORMING<br />LAND
-              </span>
-            </div>
-          )}
         </div>
 
         {/* 4 Development Verticals Section */}
@@ -156,23 +154,22 @@ export function AboutOverview({
           </CardSlider>
         </div>
 
-        {/* Philosophy Feature Quote Banner */}
+        {/* Centered Airy Editorial Philosophy Quote (Urrbo Rhythm) */}
         {visionMission && (
-          <div className="purpose-section home-purpose-teaser">
-            <div className="philosophy-showcase">
-              <div className="philosophy-quote-mark" aria-hidden="true">“</div>
-              <div className="philosophy-content">
-                <span className="philosophy-eyebrow">Our Guiding Philosophy</span>
-                <blockquote className="philosophy-quote">
-                  “{visionMission.philosophyTitle}”
-                </blockquote>
-                <p className="philosophy-narrative">{visionMission.philosophyText}</p>
-                <div className="philosophy-actions-row">
-                  <Link href="/about" className="button button-gold">
-                    Read Our Full Story &amp; Principles <Arrow diagonal />
-                  </Link>
-                </div>
-              </div>
+          <div className="philosophy-centered-band">
+            <span className="philosophy-centered-mark" aria-hidden="true">“”</span>
+            <blockquote className="philosophy-centered-quote">
+              “{visionMission.philosophyTitle}”
+            </blockquote>
+            {visionMission.philosophyText && (
+              <p className="philosophy-centered-sub">{visionMission.philosophyText}</p>
+            )}
+            <div className="philosophy-centered-attr">
+              <span>MAAS Industrial Ventures Pvt. Limited</span>
+              <span className="attr-dot" aria-hidden="true">·</span>
+              <Link href="/about" className="philosophy-centered-link">
+                Read Our Story <Arrow diagonal />
+              </Link>
             </div>
           </div>
         )}

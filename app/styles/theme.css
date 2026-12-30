@@ -2,18 +2,28 @@
 
 /* MAAS Industrial Ventures Luxury Architectural & Venture Palette */
 :root {
-  --paper: #f5f4ef;
-  --paper-deep: #ebe9e1;
-  --ink: #20352f;
-  --ink-2: #33483f;
-  --muted: #6e766d;
-  --line: #d9d9cf;
+  --paper: #faf9f6;
+  --paper-deep: #f0eee8;
+  --ink: #1a2823;
+  --ink-2: #34443d;
+  --muted: #6d736b;
+  --line: #e4e1d8;
   --gold: #ad7c3e;
   --gold-dark: #875d2d;
-  --gold-light: #dbc39e;
-  --obsidian: #1b2b26;
-  --obsidian-card: #263a33;
-  --obsidian-border: #40554b;
+  --gold-light: #d6bf97;
+  --obsidian: #131c18;
+  --obsidian-card: #1c2923;
+  --obsidian-border: #33433b;
+  --radius-editorial: 2px;
+  --radius-pill: 9999px;
+  --shadow-none: none;
+  --shadow-float: 0 12px 32px color-mix(in srgb, var(--obsidian) 14%, transparent);
+  --btn-height: 42px;
+  --btn-font: 11px;
+  --btn-tracking: 0.14em;
+  --eyebrow-size: 10.5px;
+  --eyebrow-tracking: 0.18em;
+  --section-space: clamp(52px, 6.5vw, 84px);
   --copper: var(--gold);
   --copper-dark: var(--gold-dark);
   --white: #ffffff;
@@ -36,8 +46,8 @@
   --font-serif: var(--serif);
   --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --fg: var(--ink);
-  --surface: #fffefa;
-  --surface-subtle: #eeede6;
+  --surface: #ffffff;
+  --surface-subtle: #f4f2ec;
   --content: 1280px;
   --content-wide: 1400px;
   --gutter: 48px;

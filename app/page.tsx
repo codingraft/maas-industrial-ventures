@@ -50,22 +50,7 @@ export default async function Home() {
           />
         )}
 
-        {/* FACTS STRIP (Optional toggle) */}
-        {sections.facts && (
-          <section className="facts-strip" aria-label="Project Key Facts">
-            <div className="page-wrap facts-inner">
-              <p className="facts-label">Project at a glance</p>
-              {(content?.facts?.length ? content.facts : defaultContent.facts).map((fact) => (
-                <div className="fact" key={fact.id}>
-                  <span>{fact.label}</span>
-                  <strong>{fact.value}</strong>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* 2. OVERVIEW (ABOUT US) & 4 DEVELOPMENT VERTICALS, VISION, MISSION, PHILOSOPHY */}
+        {/* 2. OVERVIEW (ABOUT US) & 4 DEVELOPMENT VERTICALS */}
         {sections.overview && (
           <AboutOverview
             overviewHeadline={site_info.overviewHeadline}
@@ -81,7 +66,7 @@ export default async function Home() {
           />
         )}
 
-        {/* 3. PROJECTS SECTION (MULTI-PROJECT PORTFOLIO) */}
+        {/* 3. PROJECTS SECTION (BORDERLESS EDITORIAL PORTFOLIO) */}
         {sections.projects !== false && (
           <ProjectsSection
             projects={projects}
@@ -89,6 +74,20 @@ export default async function Home() {
             headline={site_info.projectsHeadline}
             description={site_info.projectsDescription}
           />
+        )}
+
+        {/* DRAMATIC DARK KPI BAND (Urrbo Rhythm) */}
+        {sections.facts && (
+          <section className="facts-band-dark" aria-label="Project Key Facts">
+            <div className="page-wrap facts-band-inner">
+              {(content?.facts?.length ? content.facts : defaultContent.facts).map((fact) => (
+                <div className="facts-band-item" key={fact.id}>
+                  <strong className="facts-band-val">{fact.value}</strong>
+                  <span className="facts-band-lbl">{fact.label}</span>
+                </div>
+              ))}
+            </div>
+          </section>
         )}
 
         {/* 3. OPTIONAL MASTER PLAN BLUEPRINTS */}

@@ -791,7 +791,7 @@ export function SeoManager({ initialSeo, media, onUpdate, onDirtyChange }: SeoMa
               />
               {(/\.html$/i.test(seo.googleSiteVerification.trim()) ||
                 /^google-site-verification\s*:/i.test(seo.googleSiteVerification.trim())) && (
-                <div className="form-help" style={{ color: "#b45309", marginTop: "6px" }}>
+                <div className="form-help" style={{ color: "var(--gold-dark)", marginTop: "6px" }}>
                   This looks like an HTML verification filename (e.g.{" "}
                   <code>google159f212445d78f4a.html</code>), not an HTML tag token. Keep the
                   file inside <code>public/</code> and leave this field empty unless you also use

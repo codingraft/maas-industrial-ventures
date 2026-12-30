@@ -175,44 +175,30 @@ export function ProjectGallery({
                   onClick={() => setLightboxIndex(globalIndex)}
                   aria-label={`Open photo: ${image.caption}`}
                 >
-                  <Image
-                    src={failedImages[image.src] ? galleryFallback : image.src}
-                    alt={image.alt || image.caption}
-                    fill
-                    sizes="(max-width: 600px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="gallery-item-image"
-                    onError={() => {
-                      if (!failedImages[image.src]) {
-                        setFailedImages((previous) => ({ ...previous, [image.src]: true }));
-                      }
-                    }}
-                  />
+                  <div className="gallery-item-media">
+                    <Image
+                      src={failedImages[image.src] ? galleryFallback : image.src}
+                      alt={image.alt || image.caption}
+                      fill
+                      sizes="(max-width: 600px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="gallery-item-image"
+                      onError={() => {
+                        if (!failedImages[image.src]) {
+                          setFailedImages((previous) => ({ ...previous, [image.src]: true }));
+                        }
+                      }}
+                    />
+                  </div>
 
-                  {/* Dark scrim gradient behind typography */}
+                  {/* Clean editorial caption below pure unobstructed photo */}
                   <div className="gallery-item-info">
                     <span className="gallery-category-badge">
-                      {image.category.toUpperCase()}
+                      {(image.category || "Gallery").replace(/-/g, " ").toUpperCase()}
                     </span>
                     <strong className="gallery-caption-text">
                       {image.caption}
                     </strong>
                   </div>
-
-                  <span className="gallery-item-zoom" aria-hidden="true">
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <line x1="7" y1="17" x2="17" y2="7" />
-                      <polyline points="7 7 17 7 17 17" />
-                    </svg>
-                  </span>
                 </button>
               );
             })

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { resolveSocialLinks } from "@/components/ui/SocialIcons";
+import { ContactMailIcon, ContactPhoneIcon, resolveSocialLinks } from "@/components/ui/SocialIcons";
 
 interface SiteFooterProps {
   brandName?: string;
@@ -67,13 +67,17 @@ export function SiteFooter({
           </p>
           <div className="footer-contact-quick">
             <a href={`tel:${phone}`} className="footer-quick-link">
-              <span className="quick-icon" aria-hidden="true">📞</span> {phone}
+              <ContactPhoneIcon /> <span>{phone}</span>
             </a>
             <a href={`mailto:${email}`} className="footer-quick-link">
-              <span className="quick-icon" aria-hidden="true">✉️</span> {email}
+              <ContactMailIcon /> <span>{email}</span>
             </a>
             <p className="footer-quick-address">
-              <span className="quick-icon" aria-hidden="true">📍</span> {address}
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, marginTop: "2px" }}>
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              <span>{address}</span>
             </p>
           </div>
         </div>

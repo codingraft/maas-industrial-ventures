@@ -62,7 +62,7 @@ export function StickySaveBar({
           disabled={saving}
           onClick={() => void onSave()}
         >
-          {saving ? "Saving…" : `✓ ${saveLabel}`}
+          {saving ? "Saving…" : saveLabel}
         </button>
       </div>
     </div>,

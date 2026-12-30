@@ -399,7 +399,7 @@ export function SmtpSettingsForm({ onDirtyChange }: SmtpSettingsFormProps) {
               type="checkbox"
               checked={enabled}
               onChange={(e) => setEnabled(e.target.checked)}
-              style={{ width: "16px", height: "16px", accentColor: "#b48a28" }}
+              style={{ width: "16px", height: "16px", accentColor: "var(--gold-dark)" }}
             />
             <span>Enable Email Alerts on New Leads</span>
           </label>
@@ -511,7 +511,7 @@ export function SmtpSettingsForm({ onDirtyChange }: SmtpSettingsFormProps) {
                 SMTP Password / App Password
               </label>
               {hasPassword && (
-                <span style={{ fontSize: "11px", fontWeight: 600, color: "#15803d" }}>
+                <span style={{ fontSize: "11px", fontWeight: 600, color: "var(--success-ink)" }}>
                   ● Encrypted Secret Saved
                 </span>
               )}
@@ -742,9 +742,9 @@ export function SmtpSettingsForm({ onDirtyChange }: SmtpSettingsFormProps) {
               padding: "10px 14px",
               borderRadius: "6px",
               fontSize: "12.5px",
-              border: testResult.type === "error" ? "1px solid #fecaca" : "1px solid #bbf7d0",
-              background: testResult.type === "error" ? "#fef2f2" : "#f0fdf4",
-              color: testResult.type === "error" ? "#991b1b" : "#166534",
+              border: testResult.type === "error" ? "1px solid var(--danger-light)" : "1px solid color-mix(in srgb, var(--success) 35%, transparent)",
+              background: testResult.type === "error" ? "var(--danger-surface)" : "var(--success-surface)",
+              color: testResult.type === "error" ? "var(--danger-dark)" : "var(--success-ink)",
             }}
           >
             {testResult.text}

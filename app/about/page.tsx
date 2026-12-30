@@ -151,14 +151,16 @@ export default async function AboutPage() {
         {/* 4 Development Verticals Section */}
         <section className="about-verticals-section page-wrap" id="verticals">
           <div className="verticals-header">
-            <div className="section-label">
-              <span>02</span> / Strategic Focus
+            <div className="verticals-header-text">
+              <div className="section-label">
+                <span>02</span> / Strategic Focus
+              </div>
+              <p className="eyebrow">{site_info.verticalsEyebrow || "Our Focus Areas"}</p>
+              <h2>{site_info.verticalsHeadline || "Our 4 Development Verticals"}</h2>
+              <p className="verticals-sub">
+                {site_info.verticalsDescription || "From strategic industrial manufacturing estates to planned plotted communities, our developments are engineered for long-term value."}
+              </p>
             </div>
-            <p className="eyebrow">{site_info.verticalsEyebrow || "Our Focus Areas"}</p>
-            <h2>{site_info.verticalsHeadline || "Our 4 Development Verticals"}</h2>
-            <p className="verticals-sub">
-              {site_info.verticalsDescription || "From strategic industrial manufacturing estates to planned plotted communities, our developments are engineered for long-term value."}
-            </p>
           </div>
 
           <CardSlider

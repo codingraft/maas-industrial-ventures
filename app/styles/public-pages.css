@@ -3827,16 +3827,19 @@
   .gallery-filter-pill {
     white-space: nowrap;
     flex-shrink: 0;
-    padding: 7px 12px;
-    font-size: 11.5px;
+    padding: 0 0 10px;
+    font-size: 11px;
   }
   .gallery-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: 18px 10px;
   }
   .gallery-item {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: unset;
     height: auto;
+  }
+  .gallery-item-media {
+    aspect-ratio: 4 / 3;
   }
   .gallery-item-zoom {
     width: 24px;
@@ -3845,11 +3848,11 @@
     right: 6px;
   }
   .gallery-item-info {
-    padding: 20px 8px 8px;
+    padding: 8px 0 0;
     gap: 3px;
   }
   .gallery-caption-text {
-    font-size: 11px;
+    font-size: 12px;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;

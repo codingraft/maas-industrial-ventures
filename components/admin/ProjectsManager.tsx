@@ -793,7 +793,7 @@ export function ProjectsManager({ onDirtyChange }: { onDirtyChange?: (dirty: boo
                       style={{ objectFit: "cover" }}
                     />
                   ) : (
-                    <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "#64748b", fontSize: "12px" }}>
+                    <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--muted)", fontSize: "12px" }}>
                       No image uploaded
                     </div>
                   )}
@@ -802,12 +802,12 @@ export function ProjectsManager({ onDirtyChange }: { onDirtyChange?: (dirty: boo
                       position: "absolute",
                       top: "10px",
                       right: "10px",
-                      background: editingProject.isActive ? "rgba(34, 197, 94, 0.9)" : "rgba(100, 116, 139, 0.9)",
-                      color: "#fff",
+                      background: editingProject.isActive ? "var(--success-ink)" : "var(--muted)",
+                      color: "var(--white)",
                       fontSize: "10px",
                       fontWeight: 700,
                       padding: "2px 8px",
-                      borderRadius: "4px",
+                      borderRadius: "2px",
                     }}
                   >
                     {editingProject.status || "Status"}
@@ -846,13 +846,15 @@ export function ProjectsManager({ onDirtyChange }: { onDirtyChange?: (dirty: boo
                     <div
                       style={{
                         flex: 1,
-                        background: "#d4af37",
-                        color: "#080b12",
+                        background: "var(--gold-light)",
+                        color: "var(--obsidian)",
                         textAlign: "center",
                         padding: "8px 10px",
-                        borderRadius: "4px",
-                        fontSize: "11.5px",
+                        borderRadius: "2px",
+                        fontSize: "11px",
                         fontWeight: 700,
+                        letterSpacing: "0.08em",
+                        textTransform: "uppercase",
                       }}
                     >
                       Explore Project ↗
@@ -860,13 +862,15 @@ export function ProjectsManager({ onDirtyChange }: { onDirtyChange?: (dirty: boo
                     <div
                       style={{
                         flex: 1,
-                        border: "1px solid #cbd5e1",
-                        color: "#334155",
+                        border: "1px solid var(--line)",
+                        color: "var(--ink)",
                         textAlign: "center",
                         padding: "8px 10px",
-                        borderRadius: "4px",
-                        fontSize: "11.5px",
+                        borderRadius: "2px",
+                        fontSize: "11px",
                         fontWeight: 600,
+                        letterSpacing: "0.08em",
+                        textTransform: "uppercase",
                       }}
                     >
                       Site Visit →

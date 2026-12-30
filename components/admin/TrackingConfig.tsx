@@ -125,7 +125,7 @@ export function TrackingConfig({ initialTracking, onUpdate, onDirtyChange }: Tra
             marginTop: "20px",
           }}
         >
-          <h4 style={{ margin: "0 0 8px", color: "#d4af37", fontSize: "13px" }}>
+          <h4 style={{ margin: "0 0 8px", color: "var(--gold-dark)", fontSize: "13px" }}>
             Campaign attribution
           </h4>
           <p style={{ margin: 0, fontSize: "12px", color: "var(--admin-text-muted)", lineHeight: 1.6 }}>

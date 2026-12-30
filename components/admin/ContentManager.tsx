@@ -649,7 +649,7 @@ export function ContentManager({ settings, onUpdate, onDirtyChange }: ContentMan
           >
             {saving ? (
               <>
-                <span className="status-dot-pulse" style={{ background: "#000" }} />
+                <span className="status-dot-pulse" style={{ background: "var(--white)" }} />
                 <span>Saving Changes…</span>
               </>
             ) : (
@@ -692,17 +692,16 @@ export function ContentManager({ settings, onUpdate, onDirtyChange }: ContentMan
           return (
           <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
             {/* Live Interactive Hero Preview Mockup */}
-            <div className="admin-dark-preview"
+            <div className="admin-dark-preview admin-preview-dark"
               style={{
                 background: previewSlide?.src
-                  ? `linear-gradient(100deg, rgba(12, 18, 30, 0.92) 0%, rgba(12, 18, 30, 0.72) 55%, rgba(12, 18, 30, 0.55) 100%), url("${previewSlide.src}") center / cover no-repeat`
-                  : "linear-gradient(180deg, #131c2d 0%, #0c121e 100%)",
-                border: "1px solid rgba(212, 175, 55, 0.35)",
-                borderRadius: "12px",
-                padding: "24px",
+                  ? `linear-gradient(100deg, color-mix(in srgb, var(--obsidian) 92%, transparent) 0%, color-mix(in srgb, var(--obsidian) 70%, transparent) 55%, color-mix(in srgb, var(--obsidian) 48%, transparent) 100%), url("${previewSlide.src}") center / cover no-repeat`
+                  : "var(--obsidian)",
+                border: "1px solid var(--obsidian-border)",
+                borderRadius: "6px",
+                padding: "20px",
                 position: "relative",
                 overflow: "hidden",
-                boxShadow: "0 12px 36px rgba(0, 0, 0, 0.45)",
               }}
             >
               <div
@@ -712,25 +711,25 @@ export function ContentManager({ settings, onUpdate, onDirtyChange }: ContentMan
                   alignItems: "center",
                   flexWrap: "wrap",
                   gap: "10px",
-                  marginBottom: "16px",
+                  marginBottom: "14px",
                   paddingBottom: "10px",
                   borderBottom: "1px solid rgba(255, 255, 255, 0.12)",
                 }}
               >
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "11.5px", fontWeight: 700, color: "var(--admin-gold)", letterSpacing: "0.08em", textTransform: "uppercase" }}>
-                  <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "var(--admin-gold)", display: "inline-block", boxShadow: "0 0 8px var(--admin-gold)" }} />
-                  Live Hero Preview (Homepage Slide 0{safePreviewIdx + 1} / 0{heroSlides.length})
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "11px", fontWeight: 700, color: "var(--gold-light)", letterSpacing: "0.08em", textTransform: "uppercase" }}>
+                  <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: "var(--gold-light)", display: "inline-block" }} />
+                  Live Hero Preview (Slide 0{safePreviewIdx + 1} / 0{heroSlides.length})
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                   <button
                     type="button"
                     onClick={() => setPreviewSlideIdx((safePreviewIdx - 1 + heroSlides.length) % heroSlides.length)}
                     style={{
                       padding: "4px 10px",
-                      borderRadius: "6px",
-                      background: "rgba(255, 255, 255, 0.1)",
+                      borderRadius: "4px",
+                      background: "rgba(255, 255, 255, 0.08)",
                       border: "1px solid rgba(255, 255, 255, 0.2)",
-                      color: "#fff",
+                      color: "var(--white)",
                       cursor: "pointer",
                       fontSize: "12px",
                     }}
@@ -743,10 +742,10 @@ export function ContentManager({ settings, onUpdate, onDirtyChange }: ContentMan
                     onClick={() => setPreviewSlideIdx((safePreviewIdx + 1) % heroSlides.length)}
                     style={{
                       padding: "4px 10px",
-                      borderRadius: "6px",
-                      background: "rgba(255, 255, 255, 0.1)",
+                      borderRadius: "4px",
+                      background: "rgba(255, 255, 255, 0.08)",
                       border: "1px solid rgba(255, 255, 255, 0.2)",
-                      color: "#fff",
+                      color: "var(--white)",
                       cursor: "pointer",
                       fontSize: "12px",
                     }}
@@ -757,90 +756,93 @@ export function ContentManager({ settings, onUpdate, onDirtyChange }: ContentMan
                 </div>
               </div>
 
-              {/* Eyebrow Pill */}
+              {/* Eyebrow */}
               <div
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
                   gap: "6px",
-                  padding: "4px 12px",
-                  borderRadius: "999px",
-                  background: "rgba(212, 175, 55, 0.16)",
-                  border: "1px solid rgba(212, 175, 55, 0.4)",
-                  color: "#f0cc66",
-                  fontSize: "11px",
+                  padding: "3px 10px",
+                  borderRadius: "2px",
+                  background: "color-mix(in srgb, var(--gold) 18%, transparent)",
+                  border: "1px solid color-mix(in srgb, var(--gold-light) 35%, transparent)",
+                  color: "var(--gold-light)",
+                  fontSize: "10.5px",
                   fontWeight: 700,
-                  letterSpacing: "0.06em",
-                  marginBottom: "12px",
+                  letterSpacing: "0.08em",
+                  marginBottom: "10px",
                 }}
               >
-                <span style={{ fontSize: "8px" }}>●</span>
                 <span>{previewSlide?.eyebrow || "MAAS INDUSTRIAL VENTURES PVT. LIMITED"}</span>
               </div>
 
               {/* Headline H1 */}
               <h3
                 style={{
-                  fontSize: "26px",
-                  fontWeight: 700,
-                  fontFamily: "serif",
-                  color: "#ffffff",
+                  fontSize: "24px",
+                  fontWeight: 400,
+                  fontFamily: "var(--serif)",
+                  color: "var(--white)",
                   lineHeight: 1.15,
                   margin: "0 0 8px 0",
-                  letterSpacing: "-0.01em",
+                  letterSpacing: "-0.02em",
                 }}
               >
                 {previewSlide?.title || "Developing Land. Building Opportunities."}
               </h3>
 
               {/* Subheadline */}
-              <p style={{ fontSize: "15px", fontWeight: 600, color: "#e5c158", lineHeight: 1.35, margin: "0 0 10px 0" }}>
+              <p style={{ fontSize: "14px", fontWeight: 500, color: "var(--gold-light)", lineHeight: 1.4, margin: "0 0 8px 0" }}>
                 {previewSlide?.subtitle || "Creating Industrial Hubs & Residential Developments for a Better Tomorrow."}
               </p>
 
               {/* Body Description */}
               {previewSlide?.description && (
-                <p style={{ fontSize: "13px", color: "#e2e8f0", lineHeight: 1.55, margin: "0 0 18px 0", maxWidth: "750px" }}>
+                <p style={{ fontSize: "12.5px", color: "var(--on-dark)", lineHeight: 1.55, margin: "0 0 16px 0", maxWidth: "700px" }}>
                   {previewSlide.description}
                 </p>
               )}
 
               {/* CTA Buttons */}
-              <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginBottom: "18px", marginTop: "8px" }}>
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "16px", marginTop: "6px" }}>
                 <span
                   style={{
-                    padding: "8px 18px",
-                    borderRadius: "6px",
-                    background: "linear-gradient(135deg, #d4af37, #aa7a38)",
-                    color: "#000",
+                    padding: "7px 16px",
+                    borderRadius: "2px",
+                    background: "var(--gold-light)",
+                    color: "var(--obsidian)",
                     fontWeight: 700,
-                    fontSize: "12.5px",
+                    fontSize: "11px",
+                    letterSpacing: "0.1em",
+                    textTransform: "uppercase",
                   }}
                 >
                   {siteInfo.heroPrimaryBtnText || "Explore Our Projects"} ↗
                 </span>
                 <span
                   style={{
-                    padding: "8px 18px",
-                    borderRadius: "6px",
-                    background: "rgba(255, 255, 255, 0.12)",
-                    border: "1px solid rgba(255, 255, 255, 0.24)",
-                    color: "#fff",
+                    padding: "7px 16px",
+                    borderRadius: "2px",
+                    background: "rgba(255, 255, 255, 0.08)",
+                    border: "1px solid rgba(255, 255, 255, 0.28)",
+                    color: "var(--white)",
                     fontWeight: 600,
-                    fontSize: "12.5px",
+                    fontSize: "11px",
+                    letterSpacing: "0.1em",
+                    textTransform: "uppercase",
                   }}
                 >
-                  {siteInfo.heroSecondaryBtnText || "Get in Touch"} →
+                  {siteInfo.heroSecondaryBtnText || "Get in Touch"}
                 </span>
               </div>
 
-              {/* 4 Bottom Glance Pills Preview */}
+              {/* 4 Bottom Pillars Preview */}
               <div
                 style={{
                   display: "grid",
                   gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
                   gap: "8px",
-                  paddingTop: "14px",
+                  paddingTop: "12px",
                   borderTop: "1px solid rgba(255, 255, 255, 0.12)",
                 }}
               >
@@ -848,18 +850,18 @@ export function ContentManager({ settings, onUpdate, onDirtyChange }: ContentMan
                   <div
                     key={i}
                     style={{
-                      padding: "6px 12px",
-                      background: "rgba(0, 0, 0, 0.45)",
-                      border: "1px solid rgba(255, 255, 255, 0.15)",
-                      borderRadius: "6px",
+                      padding: "6px 10px",
+                      background: "color-mix(in srgb, var(--obsidian) 70%, transparent)",
+                      border: "1px solid var(--obsidian-border)",
+                      borderRadius: "2px",
                       fontSize: "11.5px",
-                      color: "#f8fafc",
+                      color: "var(--on-dark)",
                       display: "flex",
                       alignItems: "center",
-                      gap: "6px",
+                      gap: "8px",
                     }}
                   >
-                    <span style={{ color: "#e5c158", fontWeight: 700 }}>0{i + 1}</span>
+                    <span style={{ color: "var(--gold-light)", fontWeight: 700 }}>0{i + 1}</span>
                     <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{hl}</span>
                   </div>
                 ))}
@@ -988,7 +990,7 @@ export function ContentManager({ settings, onUpdate, onDirtyChange }: ContentMan
                     {!collapsedSlideIds[slide.id || `slide-${idx}`] && (
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: "18px", alignItems: "start" }}>
                       <div>
-                        <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 9", borderRadius: "8px", overflow: "hidden", border: "1px solid var(--admin-border-subtle)", background: "#0c121e" }}>
+                        <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 9", borderRadius: "4px", overflow: "hidden", border: "1px solid var(--admin-border-subtle)", background: "var(--obsidian)" }}>
                           {slide.src && (
                             <Image
                               src={slide.src}
@@ -1740,7 +1742,7 @@ export function ContentManager({ settings, onUpdate, onDirtyChange }: ContentMan
                     type="checkbox"
                     checked={siteInfo.teamEnabled !== false}
                     onChange={(e) => setSiteInfo({ ...siteInfo, teamEnabled: e.target.checked })}
-                    style={{ width: "15px", height: "15px", accentColor: "#b48a28" }}
+                    style={{ width: "15px", height: "15px", accentColor: "var(--gold-dark)" }}
                   />
                   <span>Show Team Section on /about</span>
                 </label>
@@ -1904,7 +1906,7 @@ export function ContentManager({ settings, onUpdate, onDirtyChange }: ContentMan
                                 borderRadius: "8px",
                                 overflow: "hidden",
                                 border: "1px solid var(--admin-border-subtle)",
-                                background: "linear-gradient(160deg, var(--surface-subtle) 0%, #e5e2d8 100%)",
+                                background: "var(--surface-subtle)",
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "center",

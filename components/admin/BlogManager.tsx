@@ -656,17 +656,16 @@ export function BlogManager({ onDirtyChange }: { onDirtyChange?: (dirty: boolean
                   <span>🔍 Google Search Preview</span>
                 </h4>
 
-                <div className="serp-card" style={{ background: "#0b0f1a", padding: "14px", borderRadius: "8px", border: "1px solid var(--admin-border)" }}>
+                <div className="serp-card admin-preview-dark" style={{ padding: "14px" }}>
                   <div className="serp-url-row" style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "4px" }}>
-                    <span style={{ fontSize: "12px" }}>🌐</span>
-                    <span style={{ fontSize: "11.5px", color: "var(--admin-text-dim)" }}>
+                    <span style={{ fontSize: "11.5px", color: "var(--on-dark-muted)" }}>
                       maasindustrialventures.com &rsaquo; blog &rsaquo; {editingBlog.slug || "your-slug"}
                     </span>
                   </div>
-                  <div style={{ fontSize: "15px", fontWeight: 600, color: "#60a5fa", lineHeight: 1.3, marginBottom: "4px" }}>
+                  <div style={{ fontSize: "15px", fontWeight: 600, color: "var(--gold-light)", lineHeight: 1.3, marginBottom: "4px" }}>
                     {editingBlog.metaTitle || editingBlog.title || "Article Headline"}
                   </div>
-                  <div style={{ fontSize: "12px", color: "#94a3b8", lineHeight: 1.45 }}>
+                  <div style={{ fontSize: "12px", color: "var(--on-dark)", lineHeight: 1.45 }}>
                     {editingBlog.excerpt || "Article snippet will be extracted here for search result descriptions..."}
                   </div>
                 </div>

@@ -1,0 +1,582 @@
+/* ==========================================================================
+   MAAS INDUSTRIAL VENTURES — UNIFIED EDITORIAL DESIGN SYSTEM
+   Single source of truth for sharp 2px architectural rhythm across all
+   public pages, components, filters, cards, forms, and modals.
+   Loaded last in globals.css to harmonize legacy styles with zero data loss.
+   ========================================================================== */
+
+/* ---------- 1. Global Buttons & Inline Actions ---------- */
+:is(.button, .button-gold, .button-outline-light, .button-outline-dark, .button-outline, .faq-cta-button, .advisory-wa-btn) {
+  border-radius: var(--radius-editorial, 2px) !important;
+  box-shadow: var(--shadow-none, none) !important;
+  font-size: var(--btn-font, 11px) !important;
+  font-weight: 600 !important;
+  letter-spacing: var(--btn-tracking, 0.14em) !important;
+  text-transform: uppercase !important;
+  min-height: var(--btn-height, 42px);
+  padding: 11px 22px;
+  transform: none !important;
+}
+
+.button-gold {
+  background: var(--gold-light) !important;
+  color: var(--obsidian) !important;
+  border: 1px solid transparent !important;
+}
+
+.button-gold:hover {
+  background: var(--gold) !important;
+  color: var(--white) !important;
+}
+
+.button-outline-light {
+  border: 1px solid color-mix(in srgb, var(--white) 38%, transparent) !important;
+  background: color-mix(in srgb, var(--obsidian) 22%, transparent) !important;
+  color: var(--white) !important;
+}
+
+.button-outline-light:hover {
+  border-color: var(--gold-light) !important;
+  color: var(--gold-light) !important;
+  background: color-mix(in srgb, var(--obsidian) 46%, transparent) !important;
+}
+
+.button-outline,
+.button-outline-dark {
+  border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent) !important;
+  background: transparent !important;
+  color: var(--ink) !important;
+}
+
+.button-outline:hover,
+.button-outline-dark:hover {
+  border-color: var(--gold-dark) !important;
+  color: var(--gold-dark) !important;
+  background: var(--surface-subtle) !important;
+}
+
+/* ---------- 2. Unified Section Eyebrows, Labels & Subpage Heroes ---------- */
+.section-label {
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom-color: var(--line);
+}
+
+.section-label span {
+  color: var(--gold-dark);
+}
+
+.eyebrow {
+  font-size: var(--eyebrow-size, 10.5px) !important;
+  font-weight: 700 !important;
+  letter-spacing: var(--eyebrow-tracking, 0.18em) !important;
+  text-transform: uppercase !important;
+  color: var(--gold-dark) !important;
+}
+
+:is(.enquire, .masterplan, .visit-card, .projects-dossier-banner) .eyebrow {
+  color: var(--gold-light) !important;
+}
+
+.section-pad {
+  padding-block: var(--section-space, clamp(52px, 6.5vw, 84px));
+}
+
+:is(.about-hero-section, .projects-hero-section, .blog-catalog-hero, .gallery-hero-section, .contact-hero-section) {
+  padding-top: clamp(5.75rem, 8vw, 7rem) !important;
+  padding-bottom: clamp(1.75rem, 3vw, 2.5rem) !important;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: clamp(1.75rem, 3.2vw, 2.75rem);
+}
+
+:is(.about-hero-section, .projects-hero-section, .blog-catalog-hero, .gallery-hero-section, .contact-hero-section) .section-label {
+  margin-bottom: 8px !important;
+  padding-bottom: 0 !important;
+  border-bottom: 0 !important;
+  font-size: 10px !important;
+  letter-spacing: 0.18em !important;
+  color: var(--muted) !important;
+}
+
+:is(.about-hero-section, .projects-hero-section, .blog-catalog-hero, .gallery-hero-section, .contact-hero-section) .eyebrow {
+  margin: 0 0 10px !important;
+  font-size: 10px !important;
+  letter-spacing: 0.16em !important;
+}
+
+:is(.about-hero-heading, .projects-hero-heading, .blog-catalog-title, .gallery-hero-heading, .contact-hero-heading) {
+  font-family: var(--serif) !important;
+  font-size: clamp(1.9rem, 3.3vw, 2.75rem) !important;
+  font-weight: 400 !important;
+  line-height: 1.12 !important;
+  letter-spacing: -0.025em !important;
+  color: var(--ink) !important;
+  max-width: 28ch;
+  margin: 0 0 12px !important;
+}
+
+:is(.about-hero-lead, .projects-hero-lead, .blog-catalog-lead, .gallery-hero-lead, .contact-hero-lead) {
+  font-size: clamp(0.92rem, 1.05vw, 1rem) !important;
+  line-height: 1.6 !important;
+  color: var(--muted) !important;
+  max-width: 64ch;
+  margin: 0 !important;
+}
+
+/* Clean Single-Line Projects Meta & Quick Jump Bar (no triple borders) */
+.projects-hero-meta-bar {
+  margin-top: 22px !important;
+  padding-top: 18px !important;
+  padding-bottom: 0 !important;
+  border-top: 1px solid var(--line) !important;
+  border-bottom: 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 14px 28px !important;
+}
+
+.projects-count-bar {
+  gap: 8px !important;
+}
+
+.projects-count-chip {
+  padding: 5px 10px !important;
+  font-size: 10.5px !important;
+}
+
+.projects-quick-jump {
+  border-bottom: 0 !important;
+  padding-bottom: 0 !important;
+  gap: 14px 18px !important;
+  align-items: center !important;
+}
+
+.quick-jump-label {
+  font-size: 10px !important;
+  letter-spacing: 0.16em !important;
+  color: var(--muted) !important;
+  line-height: 1 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.quick-jump-pill {
+  padding: 0 !important;
+  margin: 0 !important;
+  border-bottom: 1px solid transparent !important;
+  font-size: 10.5px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+.quick-jump-pill .jump-idx {
+  color: var(--gold-dark) !important;
+  font-weight: 700 !important;
+}
+
+/* ---------- 3. Unified Filter Bars (Hairline Underline) ---------- */
+:is(.blog-categories-bar, .masterplan-tabs-bar) {
+  gap: 20px 24px !important;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0 !important;
+}
+
+.blog-categories-bar {
+  margin-top: 22px !important;
+}
+
+:is(.cat-chip, .masterplan-tab-pill) {
+  border: 0 !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 0 10px !important;
+  margin-bottom: -1px;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  color: var(--muted) !important;
+  transform: none !important;
+}
+
+:is(.cat-chip, .masterplan-tab-pill):hover {
+  color: var(--ink) !important;
+  border-bottom-color: color-mix(in srgb, var(--ink) 28%, transparent) !important;
+  background: transparent !important;
+}
+
+:is(.cat-chip, .masterplan-tab-pill).is-active {
+  color: var(--ink) !important;
+  border-bottom-color: var(--gold-dark) !important;
+  background: transparent !important;
+}
+
+.blog-catalog-hero {
+  border-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.masterplan-tab-pill {
+  color: var(--on-dark-muted) !important;
+}
+
+.masterplan-tab-pill:hover {
+  color: var(--white) !important;
+  border-bottom-color: color-mix(in srgb, var(--white) 35%, transparent) !important;
+}
+
+.masterplan-tab-pill.is-active {
+  color: var(--gold-light) !important;
+  border-bottom-color: var(--gold-light) !important;
+}
+
+.masterplan-tabs-bar {
+  border-bottom-color: color-mix(in srgb, var(--white) 14%, transparent);
+}
+
+/* ---------- 4. Flat Sharp 2px Cards, Panels & Badges ---------- */
+:is(
+  .contact-card,
+  .contact-feature-card,
+  .form-panel,
+  .faq-advisory-box,
+  .faq-item,
+  .project-catalog-card,
+  .projects-empty-state,
+  .blog-empty-state,
+  .blog-card,
+  .team-card,
+  .purpose-card,
+  .dossier-card,
+  .about-narrative-band,
+  .masterplan-showcase-card,
+  .masterplan-details-panel,
+  .visit-card,
+  .modal-card,
+  .enquiry-modal-card
+) {
+  border-radius: var(--radius-editorial, 2px) !important;
+  box-shadow: var(--shadow-none, none) !important;
+}
+
+.contact-feature-card,
+.faq-advisory-box,
+.project-catalog-card,
+.blog-card,
+.team-card,
+.purpose-card,
+.dossier-card {
+  border: 1px solid var(--line) !important;
+  background: var(--surface) !important;
+  transition: border-color 0.2s ease !important;
+}
+
+/* Projects Catalog Bottom Dossier Banner uses a dark obsidian backdrop */
+.projects-dossier-banner .dossier-card {
+  background: var(--obsidian) !important;
+  border: 1px solid var(--obsidian-border) !important;
+  border-radius: var(--radius-editorial, 2px) !important;
+  color: var(--white) !important;
+}
+
+.projects-dossier-banner .dossier-card h2,
+.projects-dossier-banner .dossier-card h3 {
+  color: var(--white) !important;
+}
+
+.projects-dossier-banner .dossier-card p {
+  color: var(--on-dark-muted) !important;
+}
+
+.contact-feature-card:hover,
+.project-catalog-card:hover,
+.blog-card:hover,
+.team-card:hover,
+.purpose-card:hover {
+  transform: none !important;
+  border-color: var(--gold) !important;
+  box-shadow: none !important;
+}
+
+/* Homepage Contact Section (.enquire) uses a dark obsidian backdrop */
+.enquire .contact-card {
+  background: color-mix(in srgb, var(--white) 4%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--white) 14%, transparent) !important;
+  border-radius: var(--radius-editorial, 2px) !important;
+  transition: border-color 0.2s ease, background-color 0.2s ease !important;
+}
+
+.enquire .contact-card:hover {
+  transform: none !important;
+  border-color: var(--gold-light) !important;
+  background: color-mix(in srgb, var(--white) 7%, transparent) !important;
+}
+
+.enquire .contact-card-icon {
+  border-radius: var(--radius-editorial, 2px) !important;
+  background: color-mix(in srgb, var(--gold-light) 12%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--gold-light) 28%, transparent) !important;
+  color: var(--gold-light) !important;
+}
+
+.enquire .contact-card small {
+  color: var(--gold-light) !important;
+}
+
+.enquire .contact-card strong,
+.enquire .contact-link {
+  color: var(--white) !important;
+}
+
+.enquire .contact-link:hover {
+  color: var(--gold-light) !important;
+}
+
+.card-icon-badge {
+  border-radius: var(--radius-editorial, 2px) !important;
+  background: var(--surface-subtle) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--gold-dark) !important;
+}
+
+.form-panel {
+  border: 1px solid var(--line) !important;
+  background: var(--surface) !important;
+}
+
+:is(.form-panel, .modal-card, .enquiry-modal-card) :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]) {
+  border-radius: var(--radius-editorial, 2px) !important;
+  box-shadow: none !important;
+}
+
+/* Badges & Status Chips — restrained flat hairline rectangles */
+:is(
+  .about-pill,
+  .projects-count-chip,
+  .proj-status-badge,
+  .proj-editorial-status,
+  .blog-category-tag,
+  .advisory-box-badge,
+  .visit-perk
+) {
+  border-radius: var(--radius-editorial, 2px) !important;
+  box-shadow: none !important;
+}
+
+.about-pill,
+.projects-count-chip {
+  background: var(--surface-subtle) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--ink-2) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+}
+
+/* Images & Media Frames */
+:is(.about-hero-media, .project-catalog-media, .blog-card-media, .masterplan-view-frame, .team-photo-frame) {
+  border-radius: var(--radius-editorial, 2px) !important;
+  box-shadow: none !important;
+}
+
+/* Blog & Catalog Cards Media Clean Framing */
+.blog-card-media {
+  aspect-ratio: 16 / 10;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Masterplan Dark Showcase Flat Alignment */
+.masterplan-showcase-card {
+  background: var(--obsidian-card) !important;
+  border: 1px solid var(--obsidian-border) !important;
+}
+
+.masterplan-details-panel {
+  background: color-mix(in srgb, var(--obsidian) 60%, transparent) !important;
+  border: 1px solid var(--obsidian-border) !important;
+}
+
+.masterplan-expand-hint {
+  border-radius: var(--radius-editorial, 2px) !important;
+}
+
+/* Gallery Visit Banner */
+.visit-card {
+  background: var(--obsidian) !important;
+  border: 1px solid var(--obsidian-border) !important;
+}
+
+/* About Page Development Philosophy Band — Centered Sharp Editorial Treatment */
+.philosophy-showcase {
+  background: var(--surface-subtle) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-editorial, 2px) !important;
+  box-shadow: none !important;
+  padding: clamp(38px, 5vw, 60px) clamp(22px, 5vw, 64px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  gap: 0 !important;
+}
+
+.philosophy-quote-mark {
+  font-size: clamp(36px, 4.5vw, 52px) !important;
+  line-height: 0.9 !important;
+  color: var(--gold) !important;
+  opacity: 0.55 !important;
+  margin-bottom: 10px;
+}
+
+.philosophy-content {
+  max-width: 780px !important;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.philosophy-eyebrow {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.2em !important;
+  color: var(--gold-dark) !important;
+  margin-bottom: 14px !important;
+}
+
+.philosophy-quote {
+  font-size: clamp(22px, 2.7vw, 32px) !important;
+  line-height: 1.28 !important;
+  color: var(--ink) !important;
+  margin: 0 0 16px !important;
+  max-width: 28ch;
+}
+
+.philosophy-body,
+.philosophy-narrative {
+  font-size: 14px !important;
+  line-height: 1.68 !important;
+  color: var(--muted) !important;
+  max-width: 62ch;
+  margin: 0 0 22px !important;
+}
+
+.philosophy-signature {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap;
+  gap: 6px 14px !important;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 10.5px !important;
+  line-height: 1.3 !important;
+  letter-spacing: 0.16em !important;
+  color: var(--muted) !important;
+}
+
+.philosophy-signature strong {
+  display: inline !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.16em !important;
+  color: var(--gold-dark) !important;
+  font-weight: 700 !important;
+}
+
+.philosophy-signature span {
+  display: inline !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.16em !important;
+  color: var(--muted) !important;
+  font-weight: 600 !important;
+}
+
+.philosophy-signature span::before {
+  content: "·";
+  margin-right: 14px;
+  color: var(--muted) !important;
+  opacity: 0.55;
+}
+
+@media (max-width: 640px) {
+  .philosophy-signature {
+    flex-direction: column;
+    gap: 4px !important;
+  }
+
+  .philosophy-signature span::before {
+    content: none;
+    margin-right: 0;
+  }
+}
+
+/* Lightbox Controls */
+:is(.lightbox-close, .lightbox-arrow) {
+  border-radius: var(--radius-editorial, 2px) !important;
+  box-shadow: none !important;
+}
+
+/* Modals retain subtle elevation only for overlay separation */
+:is(.modal-card, .enquiry-modal-card) {
+  box-shadow: var(--shadow-float) !important;
+  border: 1px solid var(--line) !important;
+}
+
+/* Floating Action Trigger — crisp, restrained architectural badge */
+.floating-advisory-widget .floating-trigger,
+.floating-advisory-widget button[class*="trigger"],
+.floating-advisory-btn {
+  border-radius: var(--radius-editorial, 2px) !important;
+  box-shadow: var(--shadow-float) !important;
+}
+
+/* ---------- 5. Pagination Uniformity ---------- */
+.pagination-wrapper button,
+.pagination-wrapper a,
+.blog-pagination a,
+.blog-pagination button {
+  border-radius: var(--radius-editorial, 2px) !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 640px) {
+  :is(.about-hero-section, .projects-hero-section, .blog-catalog-hero, .gallery-hero-section, .contact-hero-section) {
+    padding-top: 5.25rem !important;
+    padding-bottom: 1.5rem !important;
+    margin-bottom: 1.5rem;
+  }
+
+  .projects-hero-meta-bar {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+  }
+
+  :is(.blog-categories-bar, .projects-quick-jump, .masterplan-tabs-bar) {
+    gap: 16px !important;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  :is(.blog-categories-bar, .projects-quick-jump, .masterplan-tabs-bar)::-webkit-scrollbar {
+    display: none;
+  }
+
+  :is(.cat-chip, .quick-jump-pill, .masterplan-tab-pill) {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}

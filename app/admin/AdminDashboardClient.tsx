@@ -13,6 +13,8 @@ import { TrackingConfig } from "@/components/admin/TrackingConfig";
 import { SeoManager } from "@/components/admin/SeoManager";
 import { ConfirmModal } from "@/components/admin/AdminDialogs";
 import { TableSkeleton, CardSkeleton } from "@/components/admin/ui/AdminSkeleton";
+import { AdminTabIcons } from "@/components/admin/ui/AdminIcons";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 
 // Dynamically code-split heavy studio managers so initial /admin leads page load is lightweight
 const ProjectsManager = dynamic(
@@ -229,72 +231,61 @@ export function AdminDashboardClient({
 
   const activeSectionsCount = sectionDefinitions.filter(({ key }) => settings.sections[key]).length;
 
-  const tabLabels: Record<AdminTab, { title: string; category: string; description: string; icon: string }> = {
+  const tabLabels: Record<AdminTab, { title: string; category: string; description: string }> = {
     leads: {
       title: "Leads & Inquiries",
       category: "Operations",
-      description: "Manage incoming buyer enquiries, lead qualification stages, and follow-ups.",
-      icon: "👥",
+      description: "Review buyer enquiries, qualification stages, and follow-ups.",
     },
     projects: {
       title: "Projects Portfolio",
       category: "Operations",
       description: "Manage industrial township developments, master specifications, and brochures.",
-      icon: "🏗️",
     },
     blogs: {
       title: "Blog & Insights",
       category: "Operations",
       description: "Publish market updates, investment guides, and SEO-optimized articles.",
-      icon: "📰",
     },
     media_library: {
       title: "Media Library",
       category: "Operations",
       description: "Centralized storage for all uploaded banners, project photos, and blueprints.",
-      icon: "📁",
     },
     content: {
       title: "Page Content & Copy",
       category: "Website Content",
       description: "Unified editor for Hero Banner & Slides, Company Story, 4 Verticals, Vision, Section Headings, Facts, and FAQs.",
-      icon: "✍️",
     },
     media: {
       title: "Visuals & Blueprints",
       category: "Website Content",
       description: "Manage Overview Section photo, Master Plan Blueprints, Project Gallery, and Brand Logo.",
-      icon: "🖼️",
     },
     sections: {
       title: "Section Toggles",
       category: "Website Content",
       description: "Turn homepage sections on or off to customize the live layout.",
-      icon: "⚡",
     },
     contact: {
       title: "Company & Contact",
       category: "Configuration",
       description: "Update official contact details, physical office location, and social media channels.",
-      icon: "📞",
     },
     smtp: {
       title: "SMTP & Email Alerts",
       category: "Configuration",
       description: "Configure optional SMTP mail delivery for instant lead email notifications.",
-      icon: "✉️",
     },
     seo: {
       title: "SEO & Social Share",
       category: "Configuration",
       description: "Configure search engine titles, meta descriptions, and OpenGraph preview cards.",
-      icon: "🔍",
     },
     tracking: {
       title: "Analytics & Pixels",
       category: "Configuration",
       description: "Manage Google Tag Manager, Meta Pixel, and conversion tracking IDs.",
-      icon: "📊",
     },
   };
 
@@ -364,205 +355,43 @@ export function AdminDashboardClient({
 
         {/* Navigation Section */}
         <nav className="admin-sidebar-nav">
-          {/* Group 1: Operations */}
-          <div className="sidebar-group-label">Operations</div>
-
-          <button
-            type="button"
-            className={`sidebar-nav-item ${activeTab === "leads" ? "is-active" : ""}`}
-            aria-current={activeTab === "leads" ? "page" : undefined}
-            onClick={() => handleTabChange("leads")}
-            title="Leads & Inquiries CRM"
-          >
-            <span className="sidebar-item-icon">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-              </svg>
-            </span>
-            <span className="sidebar-item-label">Leads &amp; Inquiries</span>
-            {metrics.totalLeads > 0 && (
-              <span className="sidebar-item-badge">{metrics.totalLeads}</span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            className={`sidebar-nav-item ${activeTab === "projects" ? "is-active" : ""}`}
-            aria-current={activeTab === "projects" ? "page" : undefined}
-            onClick={() => handleTabChange("projects")}
-            title="Projects Portfolio"
-          >
-            <span className="sidebar-item-icon">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 21h18" />
-                <path d="M5 21V7l8-4v18" />
-                <path d="M19 21V11l-6-3" />
-                <path d="M9 9h1" />
-                <path d="M9 13h1" />
-                <path d="M9 17h1" />
-              </svg>
-            </span>
-            <span className="sidebar-item-label">Projects Portfolio</span>
-          </button>
-
-          <button
-            type="button"
-            className={`sidebar-nav-item ${activeTab === "blogs" ? "is-active" : ""}`}
-            aria-current={activeTab === "blogs" ? "page" : undefined}
-            onClick={() => handleTabChange("blogs")}
-            title="Blog & Insights"
-          >
-            <span className="sidebar-item-icon">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
-                <path d="M6 6h10" />
-                <path d="M6 10h10" />
-              </svg>
-            </span>
-            <span className="sidebar-item-label">Blog &amp; Insights</span>
-          </button>
-
-          <button
-            type="button"
-            className={`sidebar-nav-item ${activeTab === "media_library" ? "is-active" : ""}`}
-            aria-current={activeTab === "media_library" ? "page" : undefined}
-            onClick={() => handleTabChange("media_library")}
-            title="Media Asset Library"
-          >
-            <span className="sidebar-item-icon">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
-                <circle cx="9" cy="9" r="2" />
-                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
-              </svg>
-            </span>
-            <span className="sidebar-item-label">Media Library</span>
-          </button>
-
-          {/* Group 2: Website Content */}
-          <div className="sidebar-group-label" style={{ marginTop: "14px" }}>Website Content</div>
-
-          <button
-            type="button"
-            className={`sidebar-nav-item ${activeTab === "content" ? "is-active" : ""}`}
-            aria-current={activeTab === "content" ? "page" : undefined}
-            onClick={() => handleTabChange("content")}
-            title="Page Content & Headings"
-          >
-            <span className="sidebar-item-icon">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-                <line x1="16" y1="13" x2="8" y2="13" />
-                <line x1="16" y1="17" x2="8" y2="17" />
-                <polyline points="10 9 9 9 8 9" />
-              </svg>
-            </span>
-            <span className="sidebar-item-label">Page Content &amp; Copy</span>
-          </button>
-
-          <button
-            type="button"
-            className={`sidebar-nav-item ${activeTab === "media" ? "is-active" : ""}`}
-            aria-current={activeTab === "media" ? "page" : undefined}
-            onClick={() => handleTabChange("media")}
-            title="Visuals & Blueprints Studio"
-          >
-            <span className="sidebar-item-icon">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <polygon points="12 2 2 7 12 12 22 7 12 2" />
-                <polyline points="2 17 12 22 22 17" />
-                <polyline points="2 12 12 17 22 12" />
-              </svg>
-            </span>
-            <span className="sidebar-item-label">Visuals &amp; Blueprints</span>
-          </button>
-
-          <button
-            type="button"
-            className={`sidebar-nav-item ${activeTab === "sections" ? "is-active" : ""}`}
-            aria-current={activeTab === "sections" ? "page" : undefined}
-            onClick={() => handleTabChange("sections")}
-            title="Section Toggles"
-          >
-            <span className="sidebar-item-icon">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect width="18" height="12" x="3" y="6" rx="6" ry="6" />
-                <circle cx="9" cy="12" r="3" />
-              </svg>
-            </span>
-            <span className="sidebar-item-label">Section Toggles</span>
-            <span className="sidebar-item-count">{activeSectionsCount}/{sectionDefinitions.length}</span>
-          </button>
-
-          {/* Group 3: Configuration */}
-          <div className="sidebar-group-label" style={{ marginTop: "14px" }}>Configuration</div>
-
-          <button
-            type="button"
-            className={`sidebar-nav-item ${activeTab === "contact" ? "is-active" : ""}`}
-            aria-current={activeTab === "contact" ? "page" : undefined}
-            onClick={() => handleTabChange("contact")}
-            title="Company & Contact"
-          >
-            <span className="sidebar-item-icon">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-              </svg>
-            </span>
-            <span className="sidebar-item-label">Company &amp; Contact</span>
-          </button>
-
-          <button
-            type="button"
-            className={`sidebar-nav-item ${activeTab === "smtp" ? "is-active" : ""}`}
-            aria-current={activeTab === "smtp" ? "page" : undefined}
-            onClick={() => handleTabChange("smtp")}
-            title="SMTP & Email Alerts"
-          >
-            <span className="sidebar-item-icon">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="2" y="4" width="20" height="16" rx="2" />
-                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-              </svg>
-            </span>
-            <span className="sidebar-item-label">SMTP &amp; Email Alerts</span>
-          </button>
-
-          <button
-            type="button"
-            className={`sidebar-nav-item ${activeTab === "seo" ? "is-active" : ""}`}
-            aria-current={activeTab === "seo" ? "page" : undefined}
-            onClick={() => handleTabChange("seo")}
-            title="SEO & Social Meta"
-          >
-            <span className="sidebar-item-icon">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="8"/>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-              </svg>
-            </span>
-            <span className="sidebar-item-label">SEO &amp; Social Share</span>
-          </button>
-
-          <button
-            type="button"
-            className={`sidebar-nav-item ${activeTab === "tracking" ? "is-active" : ""}`}
-            aria-current={activeTab === "tracking" ? "page" : undefined}
-            onClick={() => handleTabChange("tracking")}
-            title="Analytics & Ad Pixels"
-          >
-            <span className="sidebar-item-icon">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="10" />
-                <polyline points="12 6 12 12 16 14" />
-              </svg>
-            </span>
-            <span className="sidebar-item-label">Analytics &amp; Pixels</span>
-          </button>
+          {(
+            [
+              { label: "Operations", items: ["leads", "projects", "blogs", "media_library"] },
+              { label: "Website Content", items: ["content", "media", "sections"] },
+              { label: "Configuration", items: ["contact", "smtp", "seo", "tracking"] },
+            ] as Array<{ label: string; items: AdminTab[] }>
+          ).map((group, groupIdx) => (
+            <div key={group.label} className={groupIdx > 0 ? "sidebar-group-spacer" : undefined}>
+              <div className="sidebar-group-label">{group.label}</div>
+              {group.items.map((tab) => {
+                const Icon = AdminTabIcons[tab];
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    className={`sidebar-nav-item ${activeTab === tab ? "is-active" : ""}`}
+                    aria-current={activeTab === tab ? "page" : undefined}
+                    onClick={() => handleTabChange(tab)}
+                    title={tabLabels[tab].title}
+                  >
+                    <span className="sidebar-item-icon">
+                      <Icon size={16} />
+                    </span>
+                    <span className="sidebar-item-label">{tabLabels[tab].title}</span>
+                    {tab === "leads" && metrics.totalLeads > 0 && (
+                      <span className="sidebar-item-badge">{metrics.totalLeads}</span>
+                    )}
+                    {tab === "sections" && (
+                      <span className="sidebar-item-count">
+                        {activeSectionsCount}/{sectionDefinitions.length}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         {/* Sidebar Footer */}
@@ -672,16 +501,15 @@ export function AdminDashboardClient({
 
         {/* Main Content Body */}
         <main className="admin-main-content">
-          {/* KPI Metric Strip - Focused on the Leads & Inquiries Dashboard */}
+          {/* Unified Compact Header + KPI Metric Strip for Leads Dashboard */}
           {activeTab === "leads" && (
-            <section className="inbox-overview" aria-labelledby="inbox-title">
-              <div className="inbox-masthead">
-                <div>
-                  <h1 id="inbox-title">Enquiry inbox</h1>
-                  <p>Review buyer enquiries and follow up with interested businesses.</p>
-                </div>
-              </div>
-            <div className="minimal-stats-strip">
+            <section className="inbox-overview" aria-label="Leads overview">
+              <AdminPageHeader
+                category={tabLabels.leads.category}
+                title="Leads & Inquiries"
+                description={tabLabels.leads.description}
+              />
+              <div className="minimal-stats-strip">
               <div
                 className="minimal-stat-card"
                 title="Total Enquiries received across all channels"

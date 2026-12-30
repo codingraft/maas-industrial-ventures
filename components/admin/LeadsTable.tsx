@@ -293,7 +293,7 @@ export function LeadsTable() {
         <div style={{
           background: "rgba(239, 68, 68, 0.12)",
           border: "1px solid rgba(239, 68, 68, 0.3)",
-          color: "#fca5a5",
+          color: "var(--danger-light)",
           padding: "12px 18px",
           borderRadius: "8px",
           marginBottom: "16px",
@@ -491,10 +491,10 @@ export function LeadsTable() {
                             </div>
                           )}
                           {lead.gclid && (
-                            <span style={{ color: "#38bdf8", fontSize: "10px", fontWeight: 600 }}>Google Ads</span>
+                            <span style={{ color: "var(--info)", fontSize: "10px", fontWeight: 600 }}>Google Ads</span>
                           )}
                           {lead.fbclid && (
-                            <span style={{ color: "#818cf8", fontSize: "10px", fontWeight: 600 }}>Meta Ads</span>
+                            <span style={{ color: "var(--gold-dark)", fontSize: "10px", fontWeight: 600 }}>Meta Ads</span>
                           )}
                         </div>
                       ) : (
@@ -517,10 +517,10 @@ export function LeadsTable() {
                         aria-label={`Status for lead ${lead.id}`}
                       >
                         <option value="new" style={{ background: "#ffffff", color: "#1d4ed8" }}>● New</option>
-                        <option value="contacted" style={{ background: "#ffffff", color: "#b45309" }}>● Contacted</option>
+                        <option value="contacted" style={{ background: "#ffffff", color: "#875d2d" }}>● Contacted</option>
                         <option value="qualified" style={{ background: "#ffffff", color: "#875d2d" }}>● Qualified</option>
                         <option value="converted" style={{ background: "#ffffff", color: "#166534" }}>● Converted</option>
-                        <option value="archived" style={{ background: "#ffffff", color: "#475569" }}>● Archived</option>
+                        <option value="archived" style={{ background: "#ffffff", color: "#6d736b" }}>● Archived</option>
                       </select>
                       {lead.email_status && lead.email_status !== "skipped" && (
                         <div style={{ marginTop: "6px" }} title={lead.email_error || lead.email_sent_at || ""}>
